@@ -48,17 +48,22 @@ def url_button(text, url, style="success"):
     )
 
 
+def back_button(destination="home", label="⬅️ BACK"):
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [button(label, destination, "danger")]
+        ]
+    )
+
+
 # ==========================================
 # MAIN MENU
 # ==========================================
 
 def main_keyboard():
-
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [
-                button("🛒 Shop / Store Product", "shop", "primary")
-            ],
+            [button("🛒 Shop / Store Product", "shop", "primary")],
             [
                 button("💰 Add Balance", "balance", "success"),
                 button("📦 Setup + File", "setup", "primary")
@@ -79,37 +84,22 @@ def main_keyboard():
 
 
 # ==========================================
-# BACK BUTTONS
-# ==========================================
-
-def back_button(destination="home"):
-
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
-            [
-                button("⬅️ BACK", destination, "danger")
-            ]
-        ]
-    )
-
-
-# ==========================================
 # SHOP MENU
 # ==========================================
 
-def shop_keyboard():
+SHOP_TEXT = (
+    "🛍️ <b>ꜱᴇʟᴇᴄᴛ ᴘʀᴏᴅᴜᴄᴛ ᴘᴀɴᴇʟ</b>\n"
+    "━━━━━━━━━━━━━━━━━━━━\n\n"
+    "🎯 <b>ᴄʜᴏᴏꜱᴇ ᴀ ꜱᴇʀᴠɪᴄᴇ ʏᴏᴜ ᴡᴀɴᴛ ᴛᴏ ᴇxᴘʟᴏʀᴇ:</b>"
+)
 
+
+def shop_keyboard():
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [
-                button("📦 PANELS", "panels", "primary")
-            ],
-            [
-                button("❤️ FF LIKES", "fflikes", "primary")
-            ],
-            [
-                button("⬅️ BACK", "home", "danger")
-            ]
+            [button("📦 PANELS", "panels", "primary")],
+            [button("❤️ FF LIKES", "fflikes", "primary")],
+            [button("⬅️ BACK TO MAIN MENU", "home", "danger")]
         ]
     )
 
@@ -118,51 +108,122 @@ def shop_keyboard():
 # PANELS MENU
 # ==========================================
 
-def panels_keyboard():
+PANELS_TEXT = (
+    "🔍 <b>ꜱᴇʟᴇᴄᴛ ᴘʀᴏᴅᴜᴄᴛ ᴘᴀɴᴇʟ</b>\n"
+    "━━━━━━━━━━━━━━━━━━━━\n\n"
+    "👇 <b>ᴄʜᴏᴏꜱᴇ ᴀ ᴘᴀɴᴇʟ ᴄᴀᴛᴇɢᴏʀʏ:</b>"
+)
 
+
+def panels_keyboard():
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [
-                button(
-                    "📱 ANDROID NON ROOT PANEL",
-                    "android_nonroot",
-                    "primary"
-                )
-            ],
-            [
-                button(
-                    "🛡️ ANDROID ROOT PANEL",
-                    "android_root",
-                    "primary"
-                )
-            ],
-            [
-                button(
-                    "💻 PC PANEL",
-                    "pc_panel",
-                    "primary"
-                )
-            ],
-            [
-                button(
-                    "🍎 IOS PANEL",
-                    "ios_panel",
-                    "primary"
-                )
-            ],
-            [
-                button("⬅️ BACK", "shop", "danger")
-            ]
+            [button("📱 ANDROID NON ROOT PANEL", "android_nonroot", "primary")],
+            [button("🛡️ ANDROID ROOT PANEL", "android_root", "primary")],
+            [button("💻 PC PANEL", "pc_panel", "primary")],
+            [button("🍎 IOS PANEL", "ios_panel", "primary")],
+            [button("⬅️ BACK", "shop", "danger")]
         ]
     )
 
 
 # ==========================================
-# FF LIKES MENU
+# ANDROID NON-ROOT PRODUCTS
 # ==========================================
 
-def fflikes_keyboard():
+NONROOT_PRODUCTS = [
+    ("🎯 AIM HACK NON-ROOT", "nonroot_aim"),
+    ("📲 DRIP CLIENT APK NON-ROOT", "nonroot_drip"),
+    ("💧 DRIP Wire", "nonroot_wire"),
+    ("⚡ JAAT MOD", "nonroot_jaat"),
+    ("🔥 KEDA MOD", "nonroot_keda"),
+    ("🌀 KYROX PANEL", "nonroot_kyrox"),
+    ("💠 MYTH PANEL", "nonroot_myth"),
+    ("👻 PHANTOM NON-ROOT", "nonroot_phantom"),
+    ("🎮 PRIME HOOK NON-ROOT", "nonroot_prime"),
+    ("🚀 REZZX PANEL", "nonroot_rezzx"),
+    ("🛡️ SILENT CHEATS APK", "nonroot_silent"),
+    ("✨ ZYRO NON-ROOT", "nonroot_zyro"),
+]
 
+
+def nonroot_keyboard():
+    rows = []
+
+    for i in range(0, len(NONROOT_PRODUCTS), 2):
+        row = [
+            button(
+                NONROOT_PRODUCTS[i][0],
+                NONROOT_PRODUCTS[i][1],
+                "primary"
+            )
+        ]
+
+        if i + 1 < len(NONROOT_PRODUCTS):
+            row.append(
+                button(
+                    NONROOT_PRODUCTS[i + 1][0],
+                    NONROOT_PRODUCTS[i + 1][1],
+                    "primary"
+                )
+            )
+
+        rows.append(row)
+
+    rows.append([
+        button("⬅️ BACK TO PANELS", "panels", "danger")
+    ])
+
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+NONROOT_TEXT = (
+    "🛍️ <b>ᴀɴᴅʀᴏɪᴅ ɴᴏɴ-ʀᴏᴏᴛ ᴘᴀɴᴇʟꜱ</b>\n"
+    "━━━━━━━━━━━━━━━━━━━━\n\n"
+    "⚡ <b>ᴄʜᴏᴏꜱᴇ ʏᴏᴜʀ ᴘʀᴏᴅᴜᴄᴛ:</b>\n\n"
+    "📌 ꜱᴇʟᴇᴄᴛ ᴀɴ ɪᴛᴇᴍ ʙᴇʟᴏᴡ ᴛᴏ ᴠɪᴇᴡ ɪᴛꜱ ᴅᴇᴛᴀɪʟꜱ."
+)
+
+
+# ==========================================
+# OTHER PANEL CATEGORIES
+# ==========================================
+
+PANEL_TEXTS = {
+    "android_root": (
+        "🛡️ <b>ᴀɴᴅʀᴏɪᴅ ʀᴏᴏᴛ ᴘᴀɴᴇʟ</b>\n"
+        "━━━━━━━━━━━━━━━━━━━━\n\n"
+        "📦 ᴘʀᴏᴅᴜᴄᴛ ʟɪꜱᴛ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ."
+    ),
+
+    "pc_panel": (
+        "💻 <b>ᴘᴄ ᴘᴀɴᴇʟ</b>\n"
+        "━━━━━━━━━━━━━━━━━━━━\n\n"
+        "📦 ᴘʀᴏᴅᴜᴄᴛ ʟɪꜱᴛ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ."
+    ),
+
+    "ios_panel": (
+        "🍎 <b>ɪᴏꜱ ᴘᴀɴᴇʟ</b>\n"
+        "━━━━━━━━━━━━━━━━━━━━\n\n"
+        "📦 ᴘʀᴏᴅᴜᴄᴛ ʟɪꜱᴛ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ."
+    )
+}
+
+
+# ==========================================
+# FF LIKES
+# ==========================================
+
+FFLIKES_TEXT = (
+    "❤️ <b>ꜰꜰ ʟɪᴋᴇꜱ</b>\n"
+    "━━━━━━━━━━━━━━━━━━━━\n\n"
+    "🚀 <b>ɢᴇᴛ 220+ ʟɪᴋᴇꜱ ᴏɴ ʏᴏᴜʀ "
+    "ꜰʀᴇᴇ ꜰɪʀᴇ ᴘʀᴏꜰɪʟᴇ.</b>\n\n"
+    "👇 ᴛᴀᴘ ᴛʜᴇ ʙᴜᴛᴛᴏɴ ʙᴇʟᴏᴡ ᴛᴏ ᴘʟᴀᴄᴇ ʏᴏᴜʀ ᴏʀᴅᴇʀ."
+)
+
+
+def fflikes_keyboard():
     return InlineKeyboardMarkup(
         inline_keyboard=[
             [
@@ -172,19 +233,16 @@ def fflikes_keyboard():
                     "success"
                 )
             ],
-            [
-                button("⬅️ BACK", "shop", "danger")
-            ]
+            [button("⬅️ BACK", "shop", "danger")]
         ]
     )
 
 
 # ==========================================
-# SUPPORT MENU
+# SUPPORT
 # ==========================================
 
 def support_keyboard():
-
     return InlineKeyboardMarkup(
         inline_keyboard=[
             [
@@ -200,7 +258,11 @@ def support_keyboard():
                 )
             ],
             [
-                button("⬅️ BACK TO MAIN MENU", "home", "danger")
+                button(
+                    "⬅️ BACK TO MAIN MENU",
+                    "home",
+                    "danger"
+                )
             ]
         ]
     )
@@ -211,12 +273,11 @@ def support_keyboard():
 # ==========================================
 
 def welcome_text(name):
-
-    name = escape(name)
+    name = escape(name or "User")
 
     return (
         "🏪 <b>ᴘʀɪᴛᴀᴍ x ʙᴀʙᴜ ꜱᴛᴏʀᴇ</b> 🏪\n"
-        "━━━━━━━━━━━━━━━━━━\n\n"
+        "━━━━━━━━━━━━━━━━━━━━\n\n"
 
         f"👋 <b>ʜᴇʟʟᴏ, {name.upper()}!</b>\n\n"
 
@@ -227,7 +288,7 @@ def welcome_text(name):
         "🔐 ꜱᴇᴄᴜʀᴇ ᴏʀᴅᴇʀ ᴇxᴘᴇʀɪᴇɴᴄᴇ\n"
         "🎧 ᴅᴇᴅɪᴄᴀᴛᴇᴅ ᴄᴜꜱᴛᴏᴍᴇʀ ꜱᴜᴘᴘᴏʀᴛ\n\n"
 
-        "━━━━━━━━━━━━━━━━━━\n"
+        "━━━━━━━━━━━━━━━━━━━━\n"
         "✨ <b>ᴘʀᴇᴍɪᴜᴍ • ꜰᴀꜱᴛ • ꜱɪᴍᴘʟᴇ</b>\n\n"
 
         "👇 <b>ᴄʜᴏᴏꜱᴇ ʏᴏᴜʀ ᴅᴇꜱɪʀᴇᴅ ᴏᴘᴛɪᴏɴ.</b>"
@@ -235,91 +296,20 @@ def welcome_text(name):
 
 
 # ==========================================
-# SHOP TEXT
-# ==========================================
-
-SHOP_TEXT = (
-    "👻 <b>ꜱᴇʟᴇᴄᴛ ᴘʀᴏᴅᴜᴄᴛ ᴘᴀɴᴇʟ</b>\n"
-    "━━━━━━━━━━━━━━━━━━\n\n"
-    "🎯 <b>ᴄʜᴏᴏꜱᴇ ᴀ ꜱᴇʀᴠɪᴄᴇ ᴡʜɪᴄʜ ʏᴏᴜ ᴡᴀɴᴛ ᴛᴏ ᴘᴜʀᴄʜᴀꜱᴇ:</b>"
-)
-
-
-# ==========================================
-# PANELS TEXT
-# ==========================================
-
-PANELS_TEXT = (
-    "🔍 <b>ꜱᴇʟᴇᴄᴛ ᴘʀᴏᴅᴜᴄᴛ ᴘᴀɴᴇʟ</b>\n"
-    "━━━━━━━━━━━━━━━━━━\n\n"
-    "👇 <b>ᴄʜᴏᴏꜱᴇ ᴀ ᴘᴀɴᴇʟ ᴛᴏ ᴠɪᴇᴡ ɪᴛꜱ ᴘᴀᴄᴋᴀɢᴇꜱ:</b>"
-)
-
-
-# ==========================================
-# FF LIKES TEXT
-# ==========================================
-
-FFLIKES_TEXT = (
-    "❤️ <b>ꜰꜰ ʟɪᴋᴇꜱ</b>\n"
-    "━━━━━━━━━━━━━━━━━━\n\n"
-
-    "🚀 <b>ɢᴇᴛ 220+ ʟɪᴋᴇꜱ ᴏɴ ʏᴏᴜʀ "
-    "ꜰʀᴇᴇ ꜰɪʀᴇ ᴘʀᴏꜰɪʟᴇ.</b>\n\n"
-
-    "👇 ᴛᴀᴘ ᴛʜᴇ ʙᴜᴛᴛᴏɴ ʙᴇʟᴏᴡ ᴛᴏ ᴘʟᴀᴄᴇ ʏᴏᴜʀ ᴏʀᴅᴇʀ."
-)
-
-
-# ==========================================
-# PANEL CATEGORY TEXT
-# ==========================================
-
-PANEL_TEXTS = {
-
-    "android_nonroot": (
-        "📱 <b>ᴀɴᴅʀᴏɪᴅ ɴᴏɴ ʀᴏᴏᴛ ᴘᴀɴᴇʟ</b>\n"
-        "━━━━━━━━━━━━━━━━━━\n\n"
-        "📦 ᴄʜᴏᴏꜱᴇ ʏᴏᴜʀ ᴘᴀᴄᴋᴀɢᴇ.\n\n"
-        "ᴘᴀᴄᴋᴀɢᴇ ʟɪꜱᴛ ᴡɪʟʟ ʙᴇ ᴀᴅᴅᴇᴅ ꜱᴏᴏɴ."
-    ),
-
-    "android_root": (
-        "🛡️ <b>ᴀɴᴅʀᴏɪᴅ ʀᴏᴏᴛ ᴘᴀɴᴇʟ</b>\n"
-        "━━━━━━━━━━━━━━━━━━\n\n"
-        "📦 ᴘᴀᴄᴋᴀɢᴇꜱ ᴡɪʟʟ ʙᴇ ᴀᴅᴅᴇᴅ ꜱᴏᴏɴ."
-    ),
-
-    "pc_panel": (
-        "💻 <b>ᴘᴄ ᴘᴀɴᴇʟ</b>\n"
-        "━━━━━━━━━━━━━━━━━━\n\n"
-        "📦 ᴘᴀᴄᴋᴀɢᴇꜱ ᴡɪʟʟ ʙᴇ ᴀᴅᴅᴇᴅ ꜱᴏᴏɴ."
-    ),
-
-    "ios_panel": (
-        "🍎 <b>ɪᴏꜱ ᴘᴀɴᴇʟ</b>\n"
-        "━━━━━━━━━━━━━━━━━━\n\n"
-        "📦 ᴘᴀᴄᴋᴀɢᴇꜱ ᴡɪʟʟ ʙᴇ ᴀᴅᴅᴇᴅ ꜱᴏᴏɴ."
-    )
-}
-
-
-# ==========================================
 # OTHER MENU TEXTS
 # ==========================================
 
 OTHER_TEXTS = {
-
     "balance": (
         "💰 <b>ᴀᴅᴅ ʙᴀʟᴀɴᴄᴇ</b>\n"
-        "━━━━━━━━━━━━━━━━━━\n\n"
+        "━━━━━━━━━━━━━━━━━━━━\n\n"
         "👛 ʙᴀʟᴀɴᴄᴇ ᴛᴏᴘ-ᴜᴘ ꜱᴇᴄᴛɪᴏɴ.\n\n"
         "📢 ᴘᴀʏᴍᴇɴᴛ ꜱʏꜱᴛᴇᴍ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ."
     ),
 
     "setup": (
         "📦 <b>ꜱᴇᴛᴜᴘ + ꜰɪʟᴇ</b>\n"
-        "━━━━━━━━━━━━━━━━━━\n\n"
+        "━━━━━━━━━━━━━━━━━━━━\n\n"
         "📁 ꜱᴇᴛᴜᴘ ɢᴜɪᴅᴇꜱ\n"
         "📂 ᴘʀᴏᴅᴜᴄᴛ ꜰɪʟᴇꜱ\n"
         "📖 ɪɴꜱᴛᴀʟʟᴀᴛɪᴏɴ ɢᴜɪᴅᴇꜱ\n\n"
@@ -328,7 +318,7 @@ OTHER_TEXTS = {
 
     "profile": (
         "👤 <b>ᴍʏ ᴘʀᴏꜰɪʟᴇ + ᴋᴇʏ ʜɪꜱᴛᴏʀʏ</b>\n"
-        "━━━━━━━━━━━━━━━━━━\n\n"
+        "━━━━━━━━━━━━━━━━━━━━\n\n"
         "🪪 ʏᴏᴜʀ ᴘʀᴏꜰɪʟᴇ\n"
         "📦 ᴏʀᴅᴇʀ ʜɪꜱᴛᴏʀʏ\n"
         "🔑 ᴋᴇʏ ʜɪꜱᴛᴏʀʏ\n"
@@ -338,35 +328,33 @@ OTHER_TEXTS = {
 
     "redeem": (
         "🎟️ <b>ʀᴇᴅᴇᴇᴍ ᴄᴏᴅᴇ</b>\n"
-        "━━━━━━━━━━━━━━━━━━\n\n"
+        "━━━━━━━━━━━━━━━━━━━━\n\n"
         "🎁 ʀᴇᴅᴇᴇᴍ ʏᴏᴜʀ ᴄᴏᴅᴇ ʜᴇʀᴇ.\n\n"
-        "📢 ʀᴇᴅᴇᴍ ꜱʏꜱᴛᴇᴍ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ."
+        "📢 ʀᴇᴅᴇᴇᴍ ꜱʏꜱᴛᴇᴍ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ."
     ),
 
     "support": (
         "🆘 <b>ᴄᴜꜱᴛᴏᴍᴇʀ ꜱᴜᴘᴘᴏʀᴛ</b>\n"
-        "━━━━━━━━━━━━━━━━━━\n\n"
+        "━━━━━━━━━━━━━━━━━━━━\n\n"
         "👋 ʜᴇʟʟᴏ! ɴᴇᴇᴅ ʜᴇʟᴘ?\n\n"
         "ɪꜰ ʏᴏᴜ ꜰᴀᴄᴇ ᴀɴʏ ɪꜱꜱᴜᴇ "
         "ᴡɪᴛʜ ᴏᴜʀ ꜱᴛᴏʀᴇ, ᴘʀᴏᴅᴜᴄᴛꜱ "
-        "ᴏʀ ᴏʀᴅᴇʀꜱ, ꜰᴇᴇʟ ꜰʀᴇᴇ "
-        "ᴛᴏ ᴄᴏɴᴛᴀᴄᴛ ᴏᴜʀ ᴛᴇᴀᴍ.\n\n"
-        "💬 <b>ᴅɪʀᴇᴄᴛ ᴄᴏɴᴛᴀᴄᴛ:</b>\n\n"
+        "ᴏʀ ᴏʀᴅᴇʀꜱ, ᴄᴏɴᴛᴀᴄᴛ ᴏᴜʀ ᴛᴇᴀᴍ.\n\n"
+        "💬 <b>ᴅɪʀᴇᴄᴛ ᴄᴏɴᴛᴀᴄᴛ:</b>\n"
         "👨‍💻 @BabuGamerXSeller\n"
         "👨‍💻 @PritamTown\n\n"
-        "━━━━━━━━━━━━━━━━━━\n"
+        "━━━━━━━━━━━━━━━━━━━━\n"
         "💚 ᴡᴇ ᴀʀᴇ ʜᴀᴘᴘʏ ᴛᴏ ʜᴇʟᴘ!"
     )
 }
 
 
 # ==========================================
-# START
+# START COMMAND
 # ==========================================
 
 @dp.message(CommandStart())
 async def start_command(message: Message):
-
     name = message.from_user.first_name or "User"
 
     await message.answer(
@@ -377,11 +365,10 @@ async def start_command(message: Message):
 
 
 # ==========================================
-# SAFE MESSAGE EDIT
+# SAFE PAGE EDIT
 # ==========================================
 
 async def show_page(callback, text, keyboard):
-
     try:
         await callback.message.edit_text(
             text,
@@ -390,18 +377,17 @@ async def show_page(callback, text, keyboard):
         )
     except Exception as error:
         if "message is not modified" not in str(error).lower():
-            logging.exception("Menu update failed")
+            logging.exception("Menu update failed: %s", error)
 
     await callback.answer()
 
 
 # ==========================================
-# MAIN MENU NAVIGATION
+# MAIN MENU
 # ==========================================
 
 @dp.callback_query(F.data == "home")
 async def go_home(callback: CallbackQuery):
-
     name = callback.from_user.first_name or "User"
 
     await show_page(
@@ -417,7 +403,6 @@ async def go_home(callback: CallbackQuery):
 
 @dp.callback_query(F.data == "shop")
 async def open_shop(callback: CallbackQuery):
-
     await show_page(
         callback,
         SHOP_TEXT,
@@ -431,7 +416,6 @@ async def open_shop(callback: CallbackQuery):
 
 @dp.callback_query(F.data == "panels")
 async def open_panels(callback: CallbackQuery):
-
     await show_page(
         callback,
         PANELS_TEXT,
@@ -440,18 +424,67 @@ async def open_panels(callback: CallbackQuery):
 
 
 # ==========================================
-# PANEL CATEGORIES
+# ANDROID NON-ROOT
+# ==========================================
+
+@dp.callback_query(F.data == "android_nonroot")
+async def open_nonroot(callback: CallbackQuery):
+    await show_page(
+        callback,
+        NONROOT_TEXT,
+        nonroot_keyboard()
+    )
+
+
+# ==========================================
+# NON-ROOT PRODUCT DETAILS
+# ==========================================
+
+@dp.callback_query(F.data.startswith("nonroot_"))
+async def open_nonroot_product(callback: CallbackQuery):
+
+    selected = next(
+        (
+            title for title, data in NONROOT_PRODUCTS
+            if data == callback.data
+        ),
+        None
+    )
+
+    if not selected:
+        await callback.answer("Product not found!", show_alert=True)
+        return
+
+    product_text = (
+        f"📦 <b>{escape(selected)}</b>\n"
+        "━━━━━━━━━━━━━━━━━━━━\n\n"
+        "📝 ᴘʀᴏᴅᴜᴄᴛ ᴅᴇᴛᴀɪʟꜱ\n\n"
+        "💰 ᴘʀɪᴄᴇ: ᴛᴏ ʙᴇ ᴀᴅᴅᴇᴅ\n"
+        "📦 ᴀᴠᴀɪʟᴀʙɪʟɪᴛʏ: ᴛᴏ ʙᴇ ᴜᴘᴅᴀᴛᴇᴅ\n\n"
+        "📢 ᴘᴀᴄᴋᴀɢᴇ ᴅᴇᴛᴀɪʟꜱ ᴡɪʟʟ ʙᴇ ᴀᴅᴅᴇᴅ ꜱᴏᴏɴ."
+    )
+
+    await show_page(
+        callback,
+        product_text,
+        back_button(
+            "android_nonroot",
+            "⬅️ BACK TO NON-ROOT"
+        )
+    )
+
+
+# ==========================================
+# OTHER PANEL CATEGORIES
 # ==========================================
 
 @dp.callback_query(F.data.in_(PANEL_TEXTS.keys()))
 async def open_panel_category(callback: CallbackQuery):
 
-    text = PANEL_TEXTS[callback.data]
-
     await show_page(
         callback,
-        text,
-        back_button("panels")
+        PANEL_TEXTS[callback.data],
+        back_button("panels", "⬅️ BACK TO PANELS")
     )
 
 
@@ -469,10 +502,6 @@ async def open_fflikes(callback: CallbackQuery):
     )
 
 
-# ==========================================
-# FF LIKES ORDER
-# ==========================================
-
 @dp.callback_query(F.data == "buy_likes")
 async def buy_likes(callback: CallbackQuery):
 
@@ -480,13 +509,12 @@ async def buy_likes(callback: CallbackQuery):
         callback,
         (
             "❤️ <b>220+ FF LIKES</b>\n"
-            "━━━━━━━━━━━━━━━━━━\n\n"
+            "━━━━━━━━━━━━━━━━━━━━\n\n"
             "💰 ᴘʀɪᴄᴇ: ₹20\n\n"
-            "📢 ᴏʀᴅᴇʀɪɴɢ ꜱʏꜱᴛᴇᴍ "
-            "ɪꜱ ɴᴏᴛ ʏᴇᴛ ᴀᴄᴛɪᴠᴇ.\n"
-            "ᴘʟᴇᴀꜱᴇ ᴄᴏɴᴛᴀᴄᴛ ꜱᴜᴘᴘᴏʀᴛ."
+            "📢 ᴏʀᴅᴇʀɪɴɢ ꜱʏꜱᴛᴇᴍ ɪꜱ ɴᴏᴛ ᴀᴄᴛɪᴠᴇ ʏᴇᴛ.\n"
+            "💬 ᴘʟᴇᴀꜱᴇ ᴄᴏɴᴛᴀᴄᴛ ꜱᴜᴘᴘᴏʀᴛ."
         ),
-        back_button("fflikes")
+        back_button("fflikes", "⬅️ BACK TO FF LIKES")
     )
 
 
@@ -499,10 +527,11 @@ async def other_menu(callback: CallbackQuery):
 
     data = callback.data
 
-    if data == "support":
-        keyboard = support_keyboard()
-    else:
-        keyboard = back_button("home")
+    keyboard = (
+        support_keyboard()
+        if data == "support"
+        else back_button("home", "⬅️ BACK TO MAIN MENU")
+    )
 
     await show_page(
         callback,
@@ -516,7 +545,7 @@ async def other_menu(callback: CallbackQuery):
 # ==========================================
 
 async def main():
-
+    logging.info("Starting Pritam X Babu Store...")
     await dp.start_polling(bot)
 
 
