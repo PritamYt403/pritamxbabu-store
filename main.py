@@ -8,19 +8,20 @@ from aiogram import Bot, Dispatcher, F
 from aiogram.filters import CommandStart
 from aiogram.types import (
     Message,
-    ReplyKeyboardMarkup,
-    KeyboardButton,
+    CallbackQuery,
+    InlineKeyboardMarkup,
+    InlineKeyboardButton,
 )
 
 # ==========================================
 # PRITAM X BABU STORE
-# PREMIUM COLORED MENU
+# PREMIUM INLINE MENU
 # ==========================================
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 
 if not BOT_TOKEN:
-    raise RuntimeError("BOT_TOKEN is missing! Add it to GitHub Secrets.")
+    raise RuntimeError("BOT_TOKEN is missing!")
 
 logging.basicConfig(level=logging.INFO)
 
@@ -29,80 +30,129 @@ dp = Dispatcher()
 
 
 # ==========================================
-# BUTTON TEXTS
+# BUTTON STYLES
+# primary = BLUE
+# success = GREEN
+# danger  = RED
 # ==========================================
 
-SHOP = "🛒 Shop / Store Product"
-BALANCE = "💰 Add Balance"
-SETUP = "📦 Setup + File"
-PROFILE = "👤 My Profile + Key History"
-REDEEM = "🎟️ Redeem Code"
-SUPPORT = "🆘 Support"
-BACK = "⬅️ Back to Main Menu"
+def btn(text, callback_data, style="primary"):
+    return InlineKeyboardButton(
+        text=text,
+        callback_data=callback_data,
+        style=style
+    )
 
 
 # ==========================================
-# MAIN COLORED KEYBOARD
+# MAIN MENU KEYBOARD
 # ==========================================
 
-main_keyboard = ReplyKeyboardMarkup(
-    keyboard=[
-        [
-            KeyboardButton(
-                text=SHOP,
-                style="primary"
-            )
-        ],
-        [
-            KeyboardButton(
-                text=BALANCE,
-                style="success"
-            ),
-            KeyboardButton(
-                text=SETUP,
-                style="primary"
-            )
-        ],
-        [
-            KeyboardButton(
-                text=PROFILE,
-                style="primary"
-            )
-        ],
-        [
-            KeyboardButton(
-                text=REDEEM,
-                style="primary"
-            ),
-            KeyboardButton(
-                text=SUPPORT,
-                style="danger"
-            )
+def get_main_keyboard():
+
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+
+            [
+                btn(
+                    "🛒 Shop / Store Product",
+                    "menu_shop",
+                    "primary"
+                )
+            ],
+
+            [
+                btn(
+                    "💰 Add Balance",
+                    "menu_balance",
+                    "success"
+                ),
+                btn(
+                    "📦 Setup + File",
+                    "menu_setup",
+                    "primary"
+                )
+            ],
+
+            [
+                btn(
+                    "👤 My Profile + Key History",
+                    "menu_profile",
+                    "primary"
+                )
+            ],
+
+            [
+                btn(
+                    "🎟️ Redeem Code",
+                    "menu_redeem",
+                    "primary"
+                ),
+                btn(
+                    "🆘 Support",
+                    "menu_support",
+                    "danger"
+                )
+            ]
+
         ]
-    ],
-    resize_keyboard=True,
-    is_persistent=True,
-    input_field_placeholder="Choose an option..."
-)
+    )
 
 
 # ==========================================
-# BACK KEYBOARD
+# BACK BUTTON
 # ==========================================
 
-back_keyboard = ReplyKeyboardMarkup(
-    keyboard=[
-        [
-            KeyboardButton(
-                text=BACK,
-                style="primary"
-            )
+def get_back_keyboard():
+
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                btn(
+                    "⬅️ Back to Main Menu",
+                    "menu_home",
+                    "primary"
+                )
+            ]
         ]
-    ],
-    resize_keyboard=True,
-    is_persistent=True,
-    input_field_placeholder="Go back to main menu..."
-)
+    )
+
+
+# ==========================================
+# SUPPORT KEYBOARD
+# ==========================================
+
+def get_support_keyboard():
+
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+
+            [
+                InlineKeyboardButton(
+                    text="👨‍💻 Contact Support 1",
+                    url="https://t.me/BabuGamerXSeller",
+                    style="success"
+                )
+            ],
+
+            [
+                InlineKeyboardButton(
+                    text="👨‍💻 Contact Support 2",
+                    url="https://t.me/PritamTown",
+                    style="success"
+                )
+            ],
+
+            [
+                btn(
+                    "⬅️ Back to Main Menu",
+                    "menu_home",
+                    "primary"
+                )
+            ]
+
+        ]
+    )
 
 
 # ==========================================
@@ -111,17 +161,17 @@ back_keyboard = ReplyKeyboardMarkup(
 
 def get_welcome_text(first_name):
 
-    safe_name = escape(first_name)
+    name = escape(first_name)
 
     return (
-        "🏪 <b>ᴘʀɪᴛᴀᴍ x ʙᴀʙᴜ ꜱᴛᴏʀᴇ</b>\n"
+        "🏪 <b>ᴘʀɪᴛᴀᴍ x ʙᴀʙᴜ ꜱᴛᴏʀᴇ</b> 🏪\n"
         "━━━━━━━━━━━━━━━━━━\n\n"
 
-        f"👋 ʜᴇʟʟᴏ, <b>{safe_name}!</b>\n\n"
+        f"👋 <b>ʜᴇʟʟᴏ, {name.upper()}!</b>\n\n"
 
         "🔑 <b>ᴘʀᴇᴍɪᴜᴍ ᴅɪɢɪᴛᴀʟ ᴋᴇʏꜱ</b>\n\n"
 
-        "🛍️ ᴘʀᴇᴍɪᴜᴍ ᴘʀᴏᴅᴜᴄᴛ ᴄᴏʟʟᴇᴄᴛɪᴏɴ\n"
+        "🛍️ ᴡɪᴅᴇ ᴘʀᴏᴅᴜᴄᴛ ᴄᴀᴛᴀʟᴏɢ\n"
         "⚡ ꜰᴀꜱᴛ & ꜱᴍᴏᴏᴛʜ ᴅᴇʟɪᴠᴇʀʏ\n"
         "🔐 ꜱᴇᴄᴜʀᴇ ᴏʀᴅᴇʀ ᴇxᴘᴇʀɪᴇɴᴄᴇ\n"
         "🎧 ᴅᴇᴅɪᴄᴀᴛᴇᴅ ᴄᴜꜱᴛᴏᴍᴇʀ ꜱᴜᴘᴘᴏʀᴛ\n\n"
@@ -129,7 +179,7 @@ def get_welcome_text(first_name):
         "━━━━━━━━━━━━━━━━━━\n"
         "✨ <b>ᴘʀᴇᴍɪᴜᴍ • ꜰᴀꜱᴛ • ꜱɪᴍᴘʟᴇ</b>\n\n"
 
-        "👇 ᴄʜᴏᴏꜱᴇ ʏᴏᴜʀ ᴅᴇꜱɪʀᴇᴅ ᴏᴘᴛɪᴏɴ"
+        "👇 <b>ᴛᴀᴘ ᴀɴʏ ʙᴜᴛᴛᴏɴ ʙᴇʟᴏᴡ ᴛᴏ ʙᴇɢɪɴ.</b>"
     )
 
 
@@ -144,35 +194,77 @@ async def start_command(message: Message):
 
     await message.answer(
         get_welcome_text(first_name),
-        reply_markup=main_keyboard,
+        reply_markup=get_main_keyboard(),
         parse_mode="HTML"
     )
 
 
 # ==========================================
-# BACK TO MAIN MENU
+# MENU CONTENT
 # ==========================================
 
-@dp.message(F.text == BACK)
-async def back_to_home(message: Message):
+responses = {
 
-    first_name = message.from_user.first_name or "User"
+    "menu_shop": (
+        "🛒 <b>ᴘʀᴏᴅᴜᴄᴛ ꜱᴛᴏʀᴇ</b>\n"
+        "━━━━━━━━━━━━━━━━━━\n\n"
 
-    await message.answer(
-        get_welcome_text(first_name),
-        reply_markup=main_keyboard,
-        parse_mode="HTML"
-    )
+        "✨ ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ ᴏᴜʀ ᴅɪɢɪᴛᴀʟ ꜱᴛᴏʀᴇ!\n\n"
 
+        "🛍️ ᴘʀᴇᴍɪᴜᴍ ᴘʀᴏᴅᴜᴄᴛ ᴄᴏʟʟᴇᴄᴛɪᴏɴ\n"
+        "⚡ ꜰᴀꜱᴛ ᴅᴇʟɪᴠᴇʀʏ\n"
+        "🔐 ꜱᴇᴄᴜʀᴇ ᴏʀᴅᴇʀ ᴇxᴘᴇʀɪᴇɴᴄᴇ\n\n"
 
-# ==========================================
-# CUSTOMER SUPPORT
-# ==========================================
+        "📢 ᴘʀᴏᴅᴜᴄᴛ ᴄᴀᴛᴀʟᴏɢ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ."
+    ),
 
-@dp.message(F.text == SUPPORT)
-async def support_handler(message: Message):
+    "menu_balance": (
+        "💰 <b>ᴀᴅᴅ ʙᴀʟᴀɴᴄᴇ</b>\n"
+        "━━━━━━━━━━━━━━━━━━\n\n"
 
-    support_text = (
+        "👛 ᴍᴀɴᴀɢᴇ ʏᴏᴜʀ ꜱᴛᴏʀᴇ ʙᴀʟᴀɴᴄᴇ.\n\n"
+
+        "💳 ʙᴀʟᴀɴᴄᴇ ᴛᴏᴘ-ᴜᴘ\n"
+        "📋 ᴛʀᴀɴꜱᴀᴄᴛɪᴏɴ ʜɪꜱᴛᴏʀʏ\n\n"
+
+        "📢 ʙᴀʟᴀɴᴄᴇ ꜱʏꜱᴛᴇᴍ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ."
+    ),
+
+    "menu_setup": (
+        "📦 <b>ꜱᴇᴛᴜᴘ + ꜰɪʟᴇ</b>\n"
+        "━━━━━━━━━━━━━━━━━━\n\n"
+
+        "📁 ꜱᴇᴛᴜᴘ ɢᴜɪᴅᴇꜱ\n"
+        "📂 ᴘʀᴏᴅᴜᴄᴛ ꜰɪʟᴇꜱ\n"
+        "📖 ɪɴꜱᴛᴀʟʟᴀᴛɪᴏɴ ɪɴꜱᴛʀᴜᴄᴛɪᴏɴꜱ\n\n"
+
+        "📢 ᴄᴏɴᴛᴇɴᴛ ᴡɪʟʟ ʙᴇ ᴀᴅᴅᴇᴅ ꜱᴏᴏɴ."
+    ),
+
+    "menu_profile": (
+        "👤 <b>ᴍʏ ᴘʀᴏꜰɪʟᴇ + ᴋᴇʏ ʜɪꜱᴛᴏʀʏ</b>\n"
+        "━━━━━━━━━━━━━━━━━━\n\n"
+
+        "🪪 ʏᴏᴜʀ ᴘᴇʀꜱᴏɴᴀʟ ꜱᴛᴏʀᴇ ᴘʀᴏꜰɪʟᴇ.\n\n"
+
+        "📦 ᴘᴜʀᴄʜᴀꜱᴇ ʜɪꜱᴛᴏʀʏ\n"
+        "🔑 ᴋᴇʏ ʜɪꜱᴛᴏʀʏ\n"
+        "💰 ᴀᴄᴄᴏᴜɴᴛ ʙᴀʟᴀɴᴄᴇ\n\n"
+
+        "📢 ᴘʀᴏꜰɪʟᴇ ꜱʏꜱᴛᴇᴍ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ."
+    ),
+
+    "menu_redeem": (
+        "🎟️ <b>ʀᴇᴅᴇᴇᴍ ᴄᴏᴅᴇ</b>\n"
+        "━━━━━━━━━━━━━━━━━━\n\n"
+
+        "🎁 ʜᴀᴠᴇ ᴀ ʀᴇᴅᴇᴇᴍ ᴄᴏᴅᴇ?\n\n"
+
+        "ᴄᴏᴅᴇ ʀᴇᴅᴇᴍᴘᴛɪᴏɴ ꜱʏꜱᴛᴇᴍ "
+        "ᴡɪʟʟ ʙᴇ ᴀᴅᴅᴇᴅ ꜱᴏᴏɴ."
+    ),
+
+    "menu_support": (
         "🆘 <b>ᴄᴜꜱᴛᴏᴍᴇʀ ꜱᴜᴘᴘᴏʀᴛ</b>\n"
         "━━━━━━━━━━━━━━━━━━\n\n"
 
@@ -185,11 +277,8 @@ async def support_handler(message: Message):
 
         "💬 <b>ᴅɪʀᴇᴄᴛ ᴄᴏɴᴛᴀᴄᴛ:</b>\n\n"
 
-        '👨‍💻 <a href="https://t.me/BabuGamerXSeller">'
-        "@BabuGamerXSeller</a>\n"
-
-        '👨‍💻 <a href="https://t.me/PritamTown">'
-        "@PritamTown</a>\n\n"
+        "👨‍💻 @BabuGamerXSeller\n"
+        "👨‍💻 @PritamTown\n\n"
 
         "━━━━━━━━━━━━━━━━━━\n"
         "💚 ᴡᴇ ᴀʀᴇ ʜᴀᴘᴘʏ ᴛᴏ ʜᴇʟᴘ!\n\n"
@@ -197,91 +286,54 @@ async def support_handler(message: Message):
         "ᴛʜᴀɴᴋ ʏᴏᴜ ꜰᴏʀ ᴄʜᴏᴏꜱɪɴɢ "
         "<b>ᴘʀɪᴛᴀᴍ x ʙᴀʙᴜ ꜱᴛᴏʀᴇ</b>."
     )
-
-    await message.answer(
-        support_text,
-        reply_markup=back_keyboard,
-        parse_mode="HTML"
-    )
-
-
-# ==========================================
-# OTHER MENU SECTIONS
-# ==========================================
-
-responses = {
-
-    SHOP: (
-        "🛒 <b>ᴘʀᴏᴅᴜᴄᴛ ꜱᴛᴏʀᴇ</b>\n"
-        "━━━━━━━━━━━━━━━━━━\n\n"
-        "✨ ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ ᴏᴜʀ ᴅɪɢɪᴛᴀʟ ꜱᴛᴏʀᴇ!\n\n"
-        "🛍️ ᴘʀᴇᴍɪᴜᴍ ᴘʀᴏᴅᴜᴄᴛ ᴄᴏʟʟᴇᴄᴛɪᴏɴ\n"
-        "⚡ ꜰᴀꜱᴛ ᴅᴇʟɪᴠᴇʀʏ\n"
-        "🔐 ꜱᴇᴄᴜʀᴇ ᴏʀᴅᴇʀ ᴇxᴘᴇʀɪᴇɴᴄᴇ\n\n"
-        "📢 ᴘʀᴏᴅᴜᴄᴛ ᴄᴀᴛᴀʟᴏɢ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ.\n\n"
-        "━━━━━━━━━━━━━━━━━━"
-    ),
-
-    BALANCE: (
-        "💰 <b>ᴀᴅᴅ ʙᴀʟᴀɴᴄᴇ</b>\n"
-        "━━━━━━━━━━━━━━━━━━\n\n"
-        "👛 ᴍᴀɴᴀɢᴇ ʏᴏᴜʀ ꜱᴛᴏʀᴇ ʙᴀʟᴀɴᴄᴇ.\n\n"
-        "💳 ʙᴀʟᴀɴᴄᴇ ᴛᴏᴘ-ᴜᴘ\n"
-        "📋 ᴛʀᴀɴꜱᴀᴄᴛɪᴏɴ ʜɪꜱᴛᴏʀʏ\n\n"
-        "📢 ʙᴀʟᴀɴᴄᴇ ꜱʏꜱᴛᴇᴍ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ.\n\n"
-        "━━━━━━━━━━━━━━━━━━"
-    ),
-
-    SETUP: (
-        "📦 <b>ꜱᴇᴛᴜᴘ + ꜰɪʟᴇ</b>\n"
-        "━━━━━━━━━━━━━━━━━━\n\n"
-        "📁 ꜱᴇᴛᴜᴘ ɢᴜɪᴅᴇꜱ\n"
-        "📂 ᴘʀᴏᴅᴜᴄᴛ ꜰɪʟᴇꜱ\n"
-        "📖 ɪɴꜱᴛᴀʟʟᴀᴛɪᴏɴ ɪɴꜱᴛʀᴜᴄᴛɪᴏɴꜱ\n\n"
-        "📢 ᴄᴏɴᴛᴇɴᴛ ᴡɪʟʟ ʙᴇ ᴀᴅᴅᴇᴅ ꜱᴏᴏɴ.\n\n"
-        "━━━━━━━━━━━━━━━━━━"
-    ),
-
-    PROFILE: (
-        "👤 <b>ᴍʏ ᴘʀᴏꜰɪʟᴇ + ᴋᴇʏ ʜɪꜱᴛᴏʀʏ</b>\n"
-        "━━━━━━━━━━━━━━━━━━\n\n"
-        "🪪 ʏᴏᴜʀ ᴘᴇʀꜱᴏɴᴀʟ ꜱᴛᴏʀᴇ ᴘʀᴏꜰɪʟᴇ.\n\n"
-        "📦 ᴘᴜʀᴄʜᴀꜱᴇ ʜɪꜱᴛᴏʀʏ\n"
-        "🔑 ᴋᴇʏ ʜɪꜱᴛᴏʀʏ\n"
-        "💰 ᴀᴄᴄᴏᴜɴᴛ ʙᴀʟᴀɴᴄᴇ\n\n"
-        "📢 ᴘʀᴏꜰɪʟᴇ ꜱʏꜱᴛᴇᴍ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ.\n\n"
-        "━━━━━━━━━━━━━━━━━━"
-    ),
-
-    REDEEM: (
-        "🎟️ <b>ʀᴇᴅᴇᴇᴍ ᴄᴏᴅᴇ</b>\n"
-        "━━━━━━━━━━━━━━━━━━\n\n"
-        "🎁 ʜᴀᴠᴇ ᴀ ʀᴇᴅᴇᴇᴍ ᴄᴏᴅᴇ?\n\n"
-        "ᴄᴏᴅᴇ ʀᴇᴅᴇᴍᴘᴛɪᴏɴ ꜱʏꜱᴛᴇᴍ "
-        "ᴡɪʟʟ ʙᴇ ᴀᴅᴅᴇᴅ ꜱᴏᴏɴ.\n\n"
-        "━━━━━━━━━━━━━━━━━━\n"
-        "✨ ᴛʜᴀɴᴋ ʏᴏᴜ!"
-    )
 }
 
 
 # ==========================================
-# MENU HANDLER
+# CALLBACK HANDLER
+# HOME + ALL MENU BUTTONS
 # ==========================================
 
-@dp.message(F.text.in_(list(responses.keys())))
-async def menu_handler(message: Message):
+@dp.callback_query(F.data.startswith("menu_"))
+async def menu_handler(callback: CallbackQuery):
 
-    section_text = responses.get(message.text)
+    data = callback.data
 
-    if section_text is None:
+    # Back to main menu
+    if data == "menu_home":
+
+        first_name = callback.from_user.first_name or "User"
+
+        await callback.message.edit_text(
+            get_welcome_text(first_name),
+            reply_markup=get_main_keyboard(),
+            parse_mode="HTML"
+        )
+
+        await callback.answer()
         return
 
-    await message.answer(
+    # Check menu section
+    section_text = responses.get(data)
+
+    if section_text is None:
+        await callback.answer("Invalid option!")
+        return
+
+    # Support has contact buttons
+    if data == "menu_support":
+        keyboard = get_support_keyboard()
+    else:
+        keyboard = get_back_keyboard()
+
+    # Update existing message
+    await callback.message.edit_text(
         section_text,
-        reply_markup=back_keyboard,
+        reply_markup=keyboard,
         parse_mode="HTML"
     )
+
+    await callback.answer()
 
 
 # ==========================================
