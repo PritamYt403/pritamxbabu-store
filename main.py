@@ -66,14 +66,14 @@ def main_keyboard():
             [button("🛒 Shop / Store Product", "shop", "primary")],
             [
                 button("💰 Add Balance", "balance", "success"),
-                button("📦 Setup + File", "setup", "primary")
+                url_button(
+                    "📦 Setup + File",
+                    "https://t.me/pritamxbabustoresetup",
+                    "success"
+                )
             ],
             [
-                button(
-                    "👤 My Profile + Key History",
-                    "profile",
-                    "primary"
-                )
+                button("👤 My Profile", "profile", "primary")
             ],
             [
                 button("🎟️ Redeem Code", "redeem", "primary"),
@@ -278,19 +278,14 @@ def welcome_text(name):
     return (
         "🏪 <b>ᴘʀɪᴛᴀᴍ x ʙᴀʙᴜ ꜱᴛᴏʀᴇ</b> 🏪\n"
         "━━━━━━━━━━━━━━━━━━━━\n\n"
-
         f"👋 <b>ʜᴇʟʟᴏ, {name.upper()}!</b>\n\n"
-
         "🔑 <b>ᴘʀᴇᴍɪᴜᴍ ᴅɪɢɪᴛᴀʟ ᴋᴇʏꜱ</b>\n\n"
-
         "🛍️ ᴡɪᴅᴇ ᴘʀᴏᴅᴜᴄᴛ ᴄᴀᴛᴀʟᴏɢ\n"
         "⚡ ꜰᴀꜱᴛ & ꜱᴍᴏᴏᴛʜ ᴅᴇʟɪᴠᴇʀʏ\n"
         "🔐 ꜱᴇᴄᴜʀᴇ ᴏʀᴅᴇʀ ᴇxᴘᴇʀɪᴇɴᴄᴇ\n"
         "🎧 ᴅᴇᴅɪᴄᴀᴛᴇᴅ ᴄᴜꜱᴛᴏᴍᴇʀ ꜱᴜᴘᴘᴏʀᴛ\n\n"
-
         "━━━━━━━━━━━━━━━━━━━━\n"
         "✨ <b>ᴘʀᴇᴍɪᴜᴍ • ꜰᴀꜱᴛ • ꜱɪᴍᴘʟᴇ</b>\n\n"
-
         "👇 <b>ᴄʜᴏᴏꜱᴇ ʏᴏᴜʀ ᴅᴇꜱɪʀᴇᴅ ᴏᴘᴛɪᴏɴ.</b>"
     )
 
@@ -307,21 +302,11 @@ OTHER_TEXTS = {
         "📢 ᴘᴀʏᴍᴇɴᴛ ꜱʏꜱᴛᴇᴍ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ."
     ),
 
-    "setup": (
-        "📦 <b>ꜱᴇᴛᴜᴘ + ꜰɪʟᴇ</b>\n"
-        "━━━━━━━━━━━━━━━━━━━━\n\n"
-        "📁 ꜱᴇᴛᴜᴘ ɢᴜɪᴅᴇꜱ\n"
-        "📂 ᴘʀᴏᴅᴜᴄᴛ ꜰɪʟᴇꜱ\n"
-        "📖 ɪɴꜱᴛᴀʟʟᴀᴛɪᴏɴ ɢᴜɪᴅᴇꜱ\n\n"
-        "📢 ᴄᴏɴᴛᴇɴᴛ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ."
-    ),
-
     "profile": (
-        "👤 <b>ᴍʏ ᴘʀᴏꜰɪʟᴇ + ᴋᴇʏ ʜɪꜱᴛᴏʀʏ</b>\n"
+        "👤 <b>ᴍʏ ᴘʀᴏꜰɪʟᴇ</b>\n"
         "━━━━━━━━━━━━━━━━━━━━\n\n"
         "🪪 ʏᴏᴜʀ ᴘʀᴏꜰɪʟᴇ\n"
         "📦 ᴏʀᴅᴇʀ ʜɪꜱᴛᴏʀʏ\n"
-        "🔑 ᴋᴇʏ ʜɪꜱᴛᴏʀʏ\n"
         "💰 ᴀᴄᴄᴏᴜɴᴛ ʙᴀʟᴀɴᴄᴇ\n\n"
         "📢 ᴘʀᴏꜰɪʟᴇ ꜱʏꜱᴛᴇᴍ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ."
     ),
@@ -345,6 +330,15 @@ OTHER_TEXTS = {
         "👨‍💻 @PritamTown\n\n"
         "━━━━━━━━━━━━━━━━━━━━\n"
         "💚 ᴡᴇ ᴀʀᴇ ʜᴀᴘᴘʏ ᴛᴏ ʜᴇʟᴘ!"
+    ),
+
+    "setup": (
+        "📦 <b>ꜱᴇᴛᴜᴘ + ꜰɪʟᴇ</b>\n"
+        "━━━━━━━━━━━━━━━━━━━━\n\n"
+        "📁 ꜱᴇᴛᴜᴘ ɢᴜɪᴅᴇꜱ\n"
+        "📂 ᴘʀᴏᴅᴜᴄᴛ ꜰɪʟᴇꜱ\n"
+        "📖 ɪɴꜱᴛᴀʟʟᴀᴛɪᴏɴ ɢᴜɪᴅᴇꜱ\n\n"
+        "📢 ᴄᴏɴᴛᴇɴᴛ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ."
     )
 }
 
@@ -403,11 +397,7 @@ async def go_home(callback: CallbackQuery):
 
 @dp.callback_query(F.data == "shop")
 async def open_shop(callback: CallbackQuery):
-    await show_page(
-        callback,
-        SHOP_TEXT,
-        shop_keyboard()
-    )
+    await show_page(callback, SHOP_TEXT, shop_keyboard())
 
 
 # ==========================================
@@ -416,11 +406,7 @@ async def open_shop(callback: CallbackQuery):
 
 @dp.callback_query(F.data == "panels")
 async def open_panels(callback: CallbackQuery):
-    await show_page(
-        callback,
-        PANELS_TEXT,
-        panels_keyboard()
-    )
+    await show_page(callback, PANELS_TEXT, panels_keyboard())
 
 
 # ==========================================
@@ -429,11 +415,7 @@ async def open_panels(callback: CallbackQuery):
 
 @dp.callback_query(F.data == "android_nonroot")
 async def open_nonroot(callback: CallbackQuery):
-    await show_page(
-        callback,
-        NONROOT_TEXT,
-        nonroot_keyboard()
-    )
+    await show_page(callback, NONROOT_TEXT, nonroot_keyboard())
 
 
 # ==========================================
@@ -442,7 +424,6 @@ async def open_nonroot(callback: CallbackQuery):
 
 @dp.callback_query(F.data.startswith("nonroot_"))
 async def open_nonroot_product(callback: CallbackQuery):
-
     selected = next(
         (
             title for title, data in NONROOT_PRODUCTS
@@ -467,10 +448,7 @@ async def open_nonroot_product(callback: CallbackQuery):
     await show_page(
         callback,
         product_text,
-        back_button(
-            "android_nonroot",
-            "⬅️ BACK TO NON-ROOT"
-        )
+        back_button("android_nonroot", "⬅️ BACK TO NON-ROOT")
     )
 
 
@@ -480,7 +458,6 @@ async def open_nonroot_product(callback: CallbackQuery):
 
 @dp.callback_query(F.data.in_(PANEL_TEXTS.keys()))
 async def open_panel_category(callback: CallbackQuery):
-
     await show_page(
         callback,
         PANEL_TEXTS[callback.data],
@@ -494,17 +471,11 @@ async def open_panel_category(callback: CallbackQuery):
 
 @dp.callback_query(F.data == "fflikes")
 async def open_fflikes(callback: CallbackQuery):
-
-    await show_page(
-        callback,
-        FFLIKES_TEXT,
-        fflikes_keyboard()
-    )
+    await show_page(callback, FFLIKES_TEXT, fflikes_keyboard())
 
 
 @dp.callback_query(F.data == "buy_likes")
 async def buy_likes(callback: CallbackQuery):
-
     await show_page(
         callback,
         (
@@ -524,7 +495,6 @@ async def buy_likes(callback: CallbackQuery):
 
 @dp.callback_query(F.data.in_(OTHER_TEXTS.keys()))
 async def other_menu(callback: CallbackQuery):
-
     data = callback.data
 
     keyboard = (
