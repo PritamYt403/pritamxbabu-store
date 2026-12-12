@@ -15,7 +15,6 @@ from aiogram.types import (
 
 # ==========================================
 # PRITAM X BABU STORE
-# PREMIUM INLINE MENU
 # ==========================================
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
@@ -30,138 +29,190 @@ dp = Dispatcher()
 
 
 # ==========================================
-# BUTTON STYLES
-# primary = BLUE
-# success = GREEN
-# danger  = RED
+# BUTTON CREATOR
 # ==========================================
 
-def btn(text, callback_data, style="primary"):
+def button(text, data, style="primary"):
     return InlineKeyboardButton(
         text=text,
-        callback_data=callback_data,
+        callback_data=data,
+        style=style
+    )
+
+
+def url_button(text, url, style="success"):
+    return InlineKeyboardButton(
+        text=text,
+        url=url,
         style=style
     )
 
 
 # ==========================================
-# MAIN MENU KEYBOARD
+# MAIN MENU
 # ==========================================
 
-def get_main_keyboard():
+def main_keyboard():
 
     return InlineKeyboardMarkup(
         inline_keyboard=[
-
             [
-                btn(
-                    "🛒 Shop / Store Product",
-                    "menu_shop",
-                    "primary"
-                )
+                button("🛒 Shop / Store Product", "shop", "primary")
             ],
-
             [
-                btn(
-                    "💰 Add Balance",
-                    "menu_balance",
-                    "success"
-                ),
-                btn(
-                    "📦 Setup + File",
-                    "menu_setup",
-                    "primary"
-                )
+                button("💰 Add Balance", "balance", "success"),
+                button("📦 Setup + File", "setup", "primary")
             ],
-
             [
-                btn(
+                button(
                     "👤 My Profile + Key History",
-                    "menu_profile",
+                    "profile",
                     "primary"
                 )
             ],
-
             [
-                btn(
-                    "🎟️ Redeem Code",
-                    "menu_redeem",
-                    "primary"
-                ),
-                btn(
-                    "🆘 Support",
-                    "menu_support",
-                    "danger"
-                )
+                button("🎟️ Redeem Code", "redeem", "primary"),
+                button("🆘 Support", "support", "danger")
             ]
-
         ]
     )
 
 
 # ==========================================
-# BACK BUTTON
+# BACK BUTTONS
 # ==========================================
 
-def get_back_keyboard():
+def back_button(destination="home"):
 
     return InlineKeyboardMarkup(
         inline_keyboard=[
             [
-                btn(
-                    "⬅️ Back to Main Menu",
-                    "menu_home",
-                    "primary"
-                )
+                button("⬅️ BACK", destination, "danger")
             ]
         ]
     )
 
 
 # ==========================================
-# SUPPORT KEYBOARD
+# SHOP MENU
 # ==========================================
 
-def get_support_keyboard():
+def shop_keyboard():
 
     return InlineKeyboardMarkup(
         inline_keyboard=[
-
             [
-                InlineKeyboardButton(
-                    text="👨‍💻 Contact Support 1",
-                    url="https://t.me/BabuGamerXSeller",
-                    style="success"
-                )
+                button("📦 PANELS", "panels", "primary")
             ],
-
             [
-                InlineKeyboardButton(
-                    text="👨‍💻 Contact Support 2",
-                    url="https://t.me/PritamTown",
-                    style="success"
-                )
+                button("❤️ FF LIKES", "fflikes", "primary")
             ],
-
             [
-                btn(
-                    "⬅️ Back to Main Menu",
-                    "menu_home",
-                    "primary"
-                )
+                button("⬅️ BACK", "home", "danger")
             ]
-
         ]
     )
 
 
 # ==========================================
-# WELCOME MESSAGE
+# PANELS MENU
 # ==========================================
 
-def get_welcome_text(first_name):
+def panels_keyboard():
 
-    name = escape(first_name)
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                button(
+                    "📱 ANDROID NON ROOT PANEL",
+                    "android_nonroot",
+                    "primary"
+                )
+            ],
+            [
+                button(
+                    "🛡️ ANDROID ROOT PANEL",
+                    "android_root",
+                    "primary"
+                )
+            ],
+            [
+                button(
+                    "💻 PC PANEL",
+                    "pc_panel",
+                    "primary"
+                )
+            ],
+            [
+                button(
+                    "🍎 IOS PANEL",
+                    "ios_panel",
+                    "primary"
+                )
+            ],
+            [
+                button("⬅️ BACK", "shop", "danger")
+            ]
+        ]
+    )
+
+
+# ==========================================
+# FF LIKES MENU
+# ==========================================
+
+def fflikes_keyboard():
+
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                button(
+                    "💚 Get 220+ Likes - ₹20",
+                    "buy_likes",
+                    "success"
+                )
+            ],
+            [
+                button("⬅️ BACK", "shop", "danger")
+            ]
+        ]
+    )
+
+
+# ==========================================
+# SUPPORT MENU
+# ==========================================
+
+def support_keyboard():
+
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                url_button(
+                    "👨‍💻 CONTACT SUPPORT 1",
+                    "https://t.me/BabuGamerXSeller"
+                )
+            ],
+            [
+                url_button(
+                    "👨‍💻 CONTACT SUPPORT 2",
+                    "https://t.me/PritamTown"
+                )
+            ],
+            [
+                button("⬅️ BACK TO MAIN MENU", "home", "danger")
+            ]
+        ]
+    )
+
+
+# ==========================================
+# WELCOME TEXT
+# ==========================================
+
+def welcome_text(name):
+
+    name = escape(name)
 
     return (
         "🏪 <b>ᴘʀɪᴛᴀᴍ x ʙᴀʙᴜ ꜱᴛᴏʀᴇ</b> 🏪\n"
@@ -179,161 +230,285 @@ def get_welcome_text(first_name):
         "━━━━━━━━━━━━━━━━━━\n"
         "✨ <b>ᴘʀᴇᴍɪᴜᴍ • ꜰᴀꜱᴛ • ꜱɪᴍᴘʟᴇ</b>\n\n"
 
-        "👇 <b>ᴛᴀᴘ ᴀɴʏ ʙᴜᴛᴛᴏɴ ʙᴇʟᴏᴡ ᴛᴏ ʙᴇɢɪɴ.</b>"
+        "👇 <b>ᴄʜᴏᴏꜱᴇ ʏᴏᴜʀ ᴅᴇꜱɪʀᴇᴅ ᴏᴘᴛɪᴏɴ.</b>"
     )
 
 
 # ==========================================
-# START COMMAND
+# SHOP TEXT
 # ==========================================
 
-@dp.message(CommandStart())
-async def start_command(message: Message):
-
-    first_name = message.from_user.first_name or "User"
-
-    await message.answer(
-        get_welcome_text(first_name),
-        reply_markup=get_main_keyboard(),
-        parse_mode="HTML"
-    )
+SHOP_TEXT = (
+    "👻 <b>ꜱᴇʟᴇᴄᴛ ᴘʀᴏᴅᴜᴄᴛ ᴘᴀɴᴇʟ</b>\n"
+    "━━━━━━━━━━━━━━━━━━\n\n"
+    "🎯 <b>ᴄʜᴏᴏꜱᴇ ᴀ ꜱᴇʀᴠɪᴄᴇ ᴡʜɪᴄʜ ʏᴏᴜ ᴡᴀɴᴛ ᴛᴏ ᴘᴜʀᴄʜᴀꜱᴇ:</b>"
+)
 
 
 # ==========================================
-# MENU CONTENT
+# PANELS TEXT
 # ==========================================
 
-responses = {
+PANELS_TEXT = (
+    "🔍 <b>ꜱᴇʟᴇᴄᴛ ᴘʀᴏᴅᴜᴄᴛ ᴘᴀɴᴇʟ</b>\n"
+    "━━━━━━━━━━━━━━━━━━\n\n"
+    "👇 <b>ᴄʜᴏᴏꜱᴇ ᴀ ᴘᴀɴᴇʟ ᴛᴏ ᴠɪᴇᴡ ɪᴛꜱ ᴘᴀᴄᴋᴀɢᴇꜱ:</b>"
+)
 
-    "menu_shop": (
-        "🛒 <b>ᴘʀᴏᴅᴜᴄᴛ ꜱᴛᴏʀᴇ</b>\n"
+
+# ==========================================
+# FF LIKES TEXT
+# ==========================================
+
+FFLIKES_TEXT = (
+    "❤️ <b>ꜰꜰ ʟɪᴋᴇꜱ</b>\n"
+    "━━━━━━━━━━━━━━━━━━\n\n"
+
+    "🚀 <b>ɢᴇᴛ 220+ ʟɪᴋᴇꜱ ᴏɴ ʏᴏᴜʀ "
+    "ꜰʀᴇᴇ ꜰɪʀᴇ ᴘʀᴏꜰɪʟᴇ.</b>\n\n"
+
+    "👇 ᴛᴀᴘ ᴛʜᴇ ʙᴜᴛᴛᴏɴ ʙᴇʟᴏᴡ ᴛᴏ ᴘʟᴀᴄᴇ ʏᴏᴜʀ ᴏʀᴅᴇʀ."
+)
+
+
+# ==========================================
+# PANEL CATEGORY TEXT
+# ==========================================
+
+PANEL_TEXTS = {
+
+    "android_nonroot": (
+        "📱 <b>ᴀɴᴅʀᴏɪᴅ ɴᴏɴ ʀᴏᴏᴛ ᴘᴀɴᴇʟ</b>\n"
         "━━━━━━━━━━━━━━━━━━\n\n"
-
-        "✨ ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ ᴏᴜʀ ᴅɪɢɪᴛᴀʟ ꜱᴛᴏʀᴇ!\n\n"
-
-        "🛍️ ᴘʀᴇᴍɪᴜᴍ ᴘʀᴏᴅᴜᴄᴛ ᴄᴏʟʟᴇᴄᴛɪᴏɴ\n"
-        "⚡ ꜰᴀꜱᴛ ᴅᴇʟɪᴠᴇʀʏ\n"
-        "🔐 ꜱᴇᴄᴜʀᴇ ᴏʀᴅᴇʀ ᴇxᴘᴇʀɪᴇɴᴄᴇ\n\n"
-
-        "📢 ᴘʀᴏᴅᴜᴄᴛ ᴄᴀᴛᴀʟᴏɢ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ."
+        "📦 ᴄʜᴏᴏꜱᴇ ʏᴏᴜʀ ᴘᴀᴄᴋᴀɢᴇ.\n\n"
+        "ᴘᴀᴄᴋᴀɢᴇ ʟɪꜱᴛ ᴡɪʟʟ ʙᴇ ᴀᴅᴅᴇᴅ ꜱᴏᴏɴ."
     ),
 
-    "menu_balance": (
-        "💰 <b>ᴀᴅᴅ ʙᴀʟᴀɴᴄᴇ</b>\n"
+    "android_root": (
+        "🛡️ <b>ᴀɴᴅʀᴏɪᴅ ʀᴏᴏᴛ ᴘᴀɴᴇʟ</b>\n"
         "━━━━━━━━━━━━━━━━━━\n\n"
-
-        "👛 ᴍᴀɴᴀɢᴇ ʏᴏᴜʀ ꜱᴛᴏʀᴇ ʙᴀʟᴀɴᴄᴇ.\n\n"
-
-        "💳 ʙᴀʟᴀɴᴄᴇ ᴛᴏᴘ-ᴜᴘ\n"
-        "📋 ᴛʀᴀɴꜱᴀᴄᴛɪᴏɴ ʜɪꜱᴛᴏʀʏ\n\n"
-
-        "📢 ʙᴀʟᴀɴᴄᴇ ꜱʏꜱᴛᴇᴍ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ."
+        "📦 ᴘᴀᴄᴋᴀɢᴇꜱ ᴡɪʟʟ ʙᴇ ᴀᴅᴅᴇᴅ ꜱᴏᴏɴ."
     ),
 
-    "menu_setup": (
-        "📦 <b>ꜱᴇᴛᴜᴘ + ꜰɪʟᴇ</b>\n"
+    "pc_panel": (
+        "💻 <b>ᴘᴄ ᴘᴀɴᴇʟ</b>\n"
         "━━━━━━━━━━━━━━━━━━\n\n"
-
-        "📁 ꜱᴇᴛᴜᴘ ɢᴜɪᴅᴇꜱ\n"
-        "📂 ᴘʀᴏᴅᴜᴄᴛ ꜰɪʟᴇꜱ\n"
-        "📖 ɪɴꜱᴛᴀʟʟᴀᴛɪᴏɴ ɪɴꜱᴛʀᴜᴄᴛɪᴏɴꜱ\n\n"
-
-        "📢 ᴄᴏɴᴛᴇɴᴛ ᴡɪʟʟ ʙᴇ ᴀᴅᴅᴇᴅ ꜱᴏᴏɴ."
+        "📦 ᴘᴀᴄᴋᴀɢᴇꜱ ᴡɪʟʟ ʙᴇ ᴀᴅᴅᴇᴅ ꜱᴏᴏɴ."
     ),
 
-    "menu_profile": (
-        "👤 <b>ᴍʏ ᴘʀᴏꜰɪʟᴇ + ᴋᴇʏ ʜɪꜱᴛᴏʀʏ</b>\n"
+    "ios_panel": (
+        "🍎 <b>ɪᴏꜱ ᴘᴀɴᴇʟ</b>\n"
         "━━━━━━━━━━━━━━━━━━\n\n"
-
-        "🪪 ʏᴏᴜʀ ᴘᴇʀꜱᴏɴᴀʟ ꜱᴛᴏʀᴇ ᴘʀᴏꜰɪʟᴇ.\n\n"
-
-        "📦 ᴘᴜʀᴄʜᴀꜱᴇ ʜɪꜱᴛᴏʀʏ\n"
-        "🔑 ᴋᴇʏ ʜɪꜱᴛᴏʀʏ\n"
-        "💰 ᴀᴄᴄᴏᴜɴᴛ ʙᴀʟᴀɴᴄᴇ\n\n"
-
-        "📢 ᴘʀᴏꜰɪʟᴇ ꜱʏꜱᴛᴇᴍ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ."
-    ),
-
-    "menu_redeem": (
-        "🎟️ <b>ʀᴇᴅᴇᴇᴍ ᴄᴏᴅᴇ</b>\n"
-        "━━━━━━━━━━━━━━━━━━\n\n"
-
-        "🎁 ʜᴀᴠᴇ ᴀ ʀᴇᴅᴇᴇᴍ ᴄᴏᴅᴇ?\n\n"
-
-        "ᴄᴏᴅᴇ ʀᴇᴅᴇᴍᴘᴛɪᴏɴ ꜱʏꜱᴛᴇᴍ "
-        "ᴡɪʟʟ ʙᴇ ᴀᴅᴅᴇᴅ ꜱᴏᴏɴ."
-    ),
-
-    "menu_support": (
-        "🆘 <b>ᴄᴜꜱᴛᴏᴍᴇʀ ꜱᴜᴘᴘᴏʀᴛ</b>\n"
-        "━━━━━━━━━━━━━━━━━━\n\n"
-
-        "👋 ʜᴇʟʟᴏ! ɴᴇᴇᴅ ʜᴇʟᴘ?\n\n"
-
-        "ɪꜰ ʏᴏᴜ ꜰᴀᴄᴇ ᴀɴʏ ɪꜱꜱᴜᴇ "
-        "ᴡɪᴛʜ ᴏᴜʀ ꜱᴛᴏʀᴇ, ᴘʀᴏᴅᴜᴄᴛꜱ "
-        "ᴏʀ ᴏʀᴅᴇʀꜱ, ꜰᴇᴇʟ ꜰʀᴇᴇ "
-        "ᴛᴏ ᴄᴏɴᴛᴀᴄᴛ ᴏᴜʀ ᴛᴇᴀᴍ.\n\n"
-
-        "💬 <b>ᴅɪʀᴇᴄᴛ ᴄᴏɴᴛᴀᴄᴛ:</b>\n\n"
-
-        "👨‍💻 @BabuGamerXSeller\n"
-        "👨‍💻 @PritamTown\n\n"
-
-        "━━━━━━━━━━━━━━━━━━\n"
-        "💚 ᴡᴇ ᴀʀᴇ ʜᴀᴘᴘʏ ᴛᴏ ʜᴇʟᴘ!\n\n"
-
-        "ᴛʜᴀɴᴋ ʏᴏᴜ ꜰᴏʀ ᴄʜᴏᴏꜱɪɴɢ "
-        "<b>ᴘʀɪᴛᴀᴍ x ʙᴀʙᴜ ꜱᴛᴏʀᴇ</b>."
+        "📦 ᴘᴀᴄᴋᴀɢᴇꜱ ᴡɪʟʟ ʙᴇ ᴀᴅᴅᴇᴅ ꜱᴏᴏɴ."
     )
 }
 
 
 # ==========================================
-# CALLBACK HANDLER
-# HOME + ALL MENU BUTTONS
+# OTHER MENU TEXTS
 # ==========================================
 
-@dp.callback_query(F.data.startswith("menu_"))
-async def menu_handler(callback: CallbackQuery):
+OTHER_TEXTS = {
 
-    data = callback.data
+    "balance": (
+        "💰 <b>ᴀᴅᴅ ʙᴀʟᴀɴᴄᴇ</b>\n"
+        "━━━━━━━━━━━━━━━━━━\n\n"
+        "👛 ʙᴀʟᴀɴᴄᴇ ᴛᴏᴘ-ᴜᴘ ꜱᴇᴄᴛɪᴏɴ.\n\n"
+        "📢 ᴘᴀʏᴍᴇɴᴛ ꜱʏꜱᴛᴇᴍ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ."
+    ),
 
-    # Back to main menu
-    if data == "menu_home":
+    "setup": (
+        "📦 <b>ꜱᴇᴛᴜᴘ + ꜰɪʟᴇ</b>\n"
+        "━━━━━━━━━━━━━━━━━━\n\n"
+        "📁 ꜱᴇᴛᴜᴘ ɢᴜɪᴅᴇꜱ\n"
+        "📂 ᴘʀᴏᴅᴜᴄᴛ ꜰɪʟᴇꜱ\n"
+        "📖 ɪɴꜱᴛᴀʟʟᴀᴛɪᴏɴ ɢᴜɪᴅᴇꜱ\n\n"
+        "📢 ᴄᴏɴᴛᴇɴᴛ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ."
+    ),
 
-        first_name = callback.from_user.first_name or "User"
+    "profile": (
+        "👤 <b>ᴍʏ ᴘʀᴏꜰɪʟᴇ + ᴋᴇʏ ʜɪꜱᴛᴏʀʏ</b>\n"
+        "━━━━━━━━━━━━━━━━━━\n\n"
+        "🪪 ʏᴏᴜʀ ᴘʀᴏꜰɪʟᴇ\n"
+        "📦 ᴏʀᴅᴇʀ ʜɪꜱᴛᴏʀʏ\n"
+        "🔑 ᴋᴇʏ ʜɪꜱᴛᴏʀʏ\n"
+        "💰 ᴀᴄᴄᴏᴜɴᴛ ʙᴀʟᴀɴᴄᴇ\n\n"
+        "📢 ᴘʀᴏꜰɪʟᴇ ꜱʏꜱᴛᴇᴍ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ."
+    ),
 
-        await callback.message.edit_text(
-            get_welcome_text(first_name),
-            reply_markup=get_main_keyboard(),
-            parse_mode="HTML"
-        )
+    "redeem": (
+        "🎟️ <b>ʀᴇᴅᴇᴇᴍ ᴄᴏᴅᴇ</b>\n"
+        "━━━━━━━━━━━━━━━━━━\n\n"
+        "🎁 ʀᴇᴅᴇᴇᴍ ʏᴏᴜʀ ᴄᴏᴅᴇ ʜᴇʀᴇ.\n\n"
+        "📢 ʀᴇᴅᴇᴍ ꜱʏꜱᴛᴇᴍ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ."
+    ),
 
-        await callback.answer()
-        return
+    "support": (
+        "🆘 <b>ᴄᴜꜱᴛᴏᴍᴇʀ ꜱᴜᴘᴘᴏʀᴛ</b>\n"
+        "━━━━━━━━━━━━━━━━━━\n\n"
+        "👋 ʜᴇʟʟᴏ! ɴᴇᴇᴅ ʜᴇʟᴘ?\n\n"
+        "ɪꜰ ʏᴏᴜ ꜰᴀᴄᴇ ᴀɴʏ ɪꜱꜱᴜᴇ "
+        "ᴡɪᴛʜ ᴏᴜʀ ꜱᴛᴏʀᴇ, ᴘʀᴏᴅᴜᴄᴛꜱ "
+        "ᴏʀ ᴏʀᴅᴇʀꜱ, ꜰᴇᴇʟ ꜰʀᴇᴇ "
+        "ᴛᴏ ᴄᴏɴᴛᴀᴄᴛ ᴏᴜʀ ᴛᴇᴀᴍ.\n\n"
+        "💬 <b>ᴅɪʀᴇᴄᴛ ᴄᴏɴᴛᴀᴄᴛ:</b>\n\n"
+        "👨‍💻 @BabuGamerXSeller\n"
+        "👨‍💻 @PritamTown\n\n"
+        "━━━━━━━━━━━━━━━━━━\n"
+        "💚 ᴡᴇ ᴀʀᴇ ʜᴀᴘᴘʏ ᴛᴏ ʜᴇʟᴘ!"
+    )
+}
 
-    # Check menu section
-    section_text = responses.get(data)
 
-    if section_text is None:
-        await callback.answer("Invalid option!")
-        return
+# ==========================================
+# START
+# ==========================================
 
-    # Support has contact buttons
-    if data == "menu_support":
-        keyboard = get_support_keyboard()
-    else:
-        keyboard = get_back_keyboard()
+@dp.message(CommandStart())
+async def start_command(message: Message):
 
-    # Update existing message
-    await callback.message.edit_text(
-        section_text,
-        reply_markup=keyboard,
+    name = message.from_user.first_name or "User"
+
+    await message.answer(
+        welcome_text(name),
+        reply_markup=main_keyboard(),
         parse_mode="HTML"
     )
 
+
+# ==========================================
+# SAFE MESSAGE EDIT
+# ==========================================
+
+async def show_page(callback, text, keyboard):
+
+    try:
+        await callback.message.edit_text(
+            text,
+            reply_markup=keyboard,
+            parse_mode="HTML"
+        )
+    except Exception as error:
+        if "message is not modified" not in str(error).lower():
+            logging.exception("Menu update failed")
+
     await callback.answer()
+
+
+# ==========================================
+# MAIN MENU NAVIGATION
+# ==========================================
+
+@dp.callback_query(F.data == "home")
+async def go_home(callback: CallbackQuery):
+
+    name = callback.from_user.first_name or "User"
+
+    await show_page(
+        callback,
+        welcome_text(name),
+        main_keyboard()
+    )
+
+
+# ==========================================
+# SHOP
+# ==========================================
+
+@dp.callback_query(F.data == "shop")
+async def open_shop(callback: CallbackQuery):
+
+    await show_page(
+        callback,
+        SHOP_TEXT,
+        shop_keyboard()
+    )
+
+
+# ==========================================
+# PANELS
+# ==========================================
+
+@dp.callback_query(F.data == "panels")
+async def open_panels(callback: CallbackQuery):
+
+    await show_page(
+        callback,
+        PANELS_TEXT,
+        panels_keyboard()
+    )
+
+
+# ==========================================
+# PANEL CATEGORIES
+# ==========================================
+
+@dp.callback_query(F.data.in_(PANEL_TEXTS.keys()))
+async def open_panel_category(callback: CallbackQuery):
+
+    text = PANEL_TEXTS[callback.data]
+
+    await show_page(
+        callback,
+        text,
+        back_button("panels")
+    )
+
+
+# ==========================================
+# FF LIKES
+# ==========================================
+
+@dp.callback_query(F.data == "fflikes")
+async def open_fflikes(callback: CallbackQuery):
+
+    await show_page(
+        callback,
+        FFLIKES_TEXT,
+        fflikes_keyboard()
+    )
+
+
+# ==========================================
+# FF LIKES ORDER
+# ==========================================
+
+@dp.callback_query(F.data == "buy_likes")
+async def buy_likes(callback: CallbackQuery):
+
+    await show_page(
+        callback,
+        (
+            "❤️ <b>220+ FF LIKES</b>\n"
+            "━━━━━━━━━━━━━━━━━━\n\n"
+            "💰 ᴘʀɪᴄᴇ: ₹20\n\n"
+            "📢 ᴏʀᴅᴇʀɪɴɢ ꜱʏꜱᴛᴇᴍ "
+            "ɪꜱ ɴᴏᴛ ʏᴇᴛ ᴀᴄᴛɪᴠᴇ.\n"
+            "ᴘʟᴇᴀꜱᴇ ᴄᴏɴᴛᴀᴄᴛ ꜱᴜᴘᴘᴏʀᴛ."
+        ),
+        back_button("fflikes")
+    )
+
+
+# ==========================================
+# OTHER MAIN MENU BUTTONS
+# ==========================================
+
+@dp.callback_query(F.data.in_(OTHER_TEXTS.keys()))
+async def other_menu(callback: CallbackQuery):
+
+    data = callback.data
+
+    if data == "support":
+        keyboard = support_keyboard()
+    else:
+        keyboard = back_button("home")
+
+    await show_page(
+        callback,
+        OTHER_TEXTS[data],
+        keyboard
+    )
 
 
 # ==========================================
