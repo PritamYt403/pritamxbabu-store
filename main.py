@@ -82,6 +82,48 @@ def main_keyboard():
 
 
 # ==========================================
+# ADD BALANCE MENU
+# ==========================================
+
+def balance_keyboard():
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                button("₹30", "deposit_30", "success"),
+                button("₹50", "deposit_50", "success")
+            ],
+            [
+                button("₹100", "deposit_100", "success"),
+                button("₹200", "deposit_200", "success")
+            ],
+            [
+                button("₹500", "deposit_500", "success"),
+                button("₹1000", "deposit_1000", "success")
+            ],
+            [
+                button("✏️ Custom Amount", "custom_amount", "primary")
+            ],
+            [
+                button("⬅️ Back", "home", "danger")
+            ]
+        ]
+    )
+
+
+def deposit_text():
+    return (
+        "💳 <b>- UPI DEPOSIT -</b>\n"
+        "━━━━━━━━━━━━━━━━━━━━\n\n"
+        "💰 <b>Select amount to deposit:</b>\n\n"
+        "👇 Choose an amount below."
+    )
+
+
+# Temporary custom amount input tracking
+pending_custom_amount = set()
+
+
+# ==========================================
 # SHOP MENU
 # ==========================================
 
@@ -185,7 +227,6 @@ NONROOT_TEXT = (
 
 # ==========================================
 # PACKAGE DATABASE
-# Format: (Duration, Price)
 # ==========================================
 
 PACKAGES = {
@@ -466,12 +507,7 @@ def welcome_text(name):
 # ==========================================
 
 OTHER_TEXTS = {
-    "balance": (
-        "💰 <b>ᴀᴅᴅ ʙᴀʟᴀɴᴄᴇ</b>\n"
-        "━━━━━━━━━━━━━━━━━━━━\n\n"
-        "👛 ʙᴀʟᴀɴᴄᴇ ᴛᴏᴘ-ᴜᴘ ꜱᴇᴄᴛɪᴏɴ.\n\n"
-        "📢 ᴘᴀʏᴍᴇɴᴛ ꜱʏꜱᴛᴇᴍ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ."
-    ),
+    "balance": deposit_text(),
 
     "profile": (
         "👤 <b>ᴍʏ ᴘʀᴏꜰɪʟᴇ</b>\n"
@@ -544,6 +580,8 @@ async def show_page(callback, text, keyboard):
 
 @dp.callback_query(F.data == "home")
 async def go_home(callback: CallbackQuery):
+    pending_custom_amount.discard(callback.from_user.id)
+
     name = callback.from_user.first_name or "User"
 
     await show_page(
@@ -649,10 +687,97 @@ async def buy_likes(callback: CallbackQuery):
 
 
 # ==========================================
+# BALANCE DEPOSIT HANDLERS
+# ==========================================
+
+@dp.callback_query(F.data == "balance")
+async def open_balance(callback: CallbackQuery):
+    pending_custom_amount.discard(callback.from_user.id)
+
+    await show_page(
+        callback,
+        deposit_text(),
+        balance_keyboard()
+    )
+
+
+@dp.callback_query(F.data.startswith("deposit_"))
+async def select_deposit(callback: CallbackQuery):
+    amount = int(callback.data.split("_")[1])
+
+    await callback.answer(
+        f"₹{amount} selected. Payment system coming soon!",
+        show_alert=True
+    )
+
+
+@dp.callback_query(F.data == "custom_amount")
+async def custom_amount(callback: CallbackQuery):
+    pending_custom_amount.add(callback.from_user.id)
+
+    await show_page(
+        callback,
+        (
+            "✏️ <b>CUSTOM DEPOSIT</b>\n"
+            "━━━━━━━━━━━━━━━━━━━━\n\n"
+            "💰 Enter your deposit amount.\n\n"
+            "📌 Minimum: ₹15\n"
+            "📌 Maximum: ₹5000\n\n"
+            "👇 Send your desired amount now."
+        ),
+        back_button("balance", "⬅️ BACK")
+    )
+
+
+@dp.message(F.text)
+async def receive_custom_amount(message: Message):
+    user_id = message.from_user.id
+
+    if user_id not in pending_custom_amount:
+        return
+
+    value = message.text.strip()
+
+    if not value.isdigit():
+        await message.answer(
+            "❌ Please enter a valid whole number."
+        )
+        return
+
+    amount = int(value)
+
+    if amount < 15:
+        await message.answer(
+            "❌ Minimum deposit amount is ₹15."
+        )
+        return
+
+    if amount > 5000:
+        await message.answer(
+            "❌ Maximum deposit amount is ₹5000."
+        )
+        return
+
+    pending_custom_amount.discard(user_id)
+
+    await message.answer(
+        (
+            "💳 <b>DEPOSIT AMOUNT SELECTED</b>\n"
+            "━━━━━━━━━━━━━━━━━━━━\n\n"
+            f"💰 Amount: ₹{amount}\n\n"
+            "📢 UPI payment system coming soon.\n"
+            "Your balance will not be changed yet."
+        ),
+        reply_markup=back_button("balance", "⬅️ BACK"),
+        parse_mode="HTML"
+    )
+
+
+# ==========================================
 # OTHER MAIN MENU BUTTONS
 # ==========================================
 
-@dp.callback_query(F.data.in_(OTHER_TEXTS.keys()))
+@dp.callback_query(F.data.in_(["profile", "redeem", "support"]))
 async def other_menu(callback: CallbackQuery):
     data = callback.data
 
