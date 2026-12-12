@@ -7,13 +7,15 @@ from aiogram import Bot, Dispatcher, F
 from aiogram.filters import CommandStart
 from aiogram.types import (
     Message,
-    ReplyKeyboardMarkup,
-    KeyboardButton,
+    CallbackQuery,
+    InlineKeyboardMarkup,
+    InlineKeyboardButton,
 )
 
-# ==============================
-# PRITAM X STORE - BASIC VERSION
-# ==============================
+# ==================================
+# PRITAM X BABU STORE
+# BASIC INLINE KEYBOARD VERSION
+# ==================================
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 
@@ -22,37 +24,70 @@ logging.basicConfig(level=logging.INFO)
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
 
-# Main Menu Buttons
-main_keyboard = ReplyKeyboardMarkup(
-    keyboard=[
+
+# ==================================
+# INLINE MENU BUTTONS
+# ==================================
+
+main_keyboard = InlineKeyboardMarkup(
+    inline_keyboard=[
         [
-            KeyboardButton(text="🛒 Product Store"),
-            KeyboardButton(text="💰 Add Balance"),
+            InlineKeyboardButton(
+                text="🛒 Shop / Store Product",
+                callback_data="menu_shop"
+            )
         ],
         [
-            KeyboardButton(text="📦 Setup + File"),
-            KeyboardButton(text="👤 My Profile"),
+            InlineKeyboardButton(
+                text="💰 Add Balance",
+                callback_data="menu_balance"
+            ),
+            InlineKeyboardButton(
+                text="📦 Setup + File",
+                callback_data="menu_setup"
+            )
         ],
         [
-            KeyboardButton(text="🎟️ Redeem Code"),
-            KeyboardButton(text="🆘 Support"),
+            InlineKeyboardButton(
+                text="👤 My Profile + Key History",
+                callback_data="menu_profile"
+            )
         ],
-    ],
-    resize_keyboard=True,
-    input_field_placeholder="Choose an option..."
+        [
+            InlineKeyboardButton(
+                text="🎟️ Redeem Code",
+                callback_data="menu_redeem"
+            ),
+            InlineKeyboardButton(
+                text="🆘 Support",
+                callback_data="menu_support"
+            )
+        ]
+    ]
 )
 
 
-# Start Command
+# ==================================
+# START COMMAND
+# ==================================
+
 @dp.message(CommandStart())
 async def start_command(message: Message):
+
+    first_name = message.from_user.first_name or "User"
+
     welcome_text = (
-        "🟨 <b>WELCOME TO PRITAM X STORE</b>\n"
+        "🏪 <b>PRITAM X BABU STORE</b> 🏪\n\n"
+        f"👋 <b>HELLO, {first_name.upper()}!</b>\n\n"
+        "🔑 <b>PREMIUM DIGITAL PRODUCTS</b>\n"
+        "⚡ Fast and simple store experience.\n\n"
+        "🛒 Browse our product catalog\n"
+        "📦 Setup and file information\n"
+        "👤 Profile and order history\n"
+        "🎟️ Redeem your code\n"
+        "🆘 Contact support\n\n"
         "━━━━━━━━━━━━━━━━━━\n\n"
-        "🛒 Welcome! Explore our digital store.\n\n"
-        "👇 Select an option from the menu below.\n\n"
-        "━━━━━━━━━━━━━━━━━━\n"
-        "⚡ <b>FAST • SIMPLE • SECURE</b>"
+        "<b>TAP ANY BUTTON BELOW TO BEGIN.</b>"
     )
 
     await message.answer(
@@ -62,33 +97,38 @@ async def start_command(message: Message):
     )
 
 
-# Temporary Button Responses
-@dp.message(F.text.in_({
-    "🛒 Product Store",
-    "💰 Add Balance",
-    "📦 Setup + File",
-    "👤 My Profile",
-    "🎟️ Redeem Code",
-    "🆘 Support",
-}))
-async def button_handler(message: Message):
-    await message.answer(
-        "🟨 <b>Coming Soon!</b>\n\n"
-        "This feature will be added in the next update. 🚀",
-        parse_mode="HTML"
+# ==================================
+# BUTTON CALLBACK HANDLER
+# ==================================
+
+@dp.callback_query(F.data.startswith("menu_"))
+async def menu_handler(callback: CallbackQuery):
+
+    responses = {
+        "menu_shop": "🛒 Product Store\n\nComing Soon! 🚀",
+        "menu_balance": "💰 Add Balance\n\nComing Soon! 🚀",
+        "menu_setup": "📦 Setup + File\n\nComing Soon! 🚀",
+        "menu_profile": "👤 My Profile + Key History\n\nComing Soon! 🚀",
+        "menu_redeem": "🎟️ Redeem Code\n\nComing Soon! 🚀",
+        "menu_support": "🆘 Support\n\nComing Soon! 🚀",
+    }
+
+    text = responses.get(
+        callback.data,
+        "This feature is coming soon! 🚀"
     )
 
+    await callback.answer()
 
-# Unknown Messages
-@dp.message()
-async def unknown_message(message: Message):
-    await message.answer(
-        "👇 Please select an option from the menu.",
-        reply_markup=main_keyboard
-    )
+    await callback.message.answer(text)
 
+
+# ==================================
+# MAIN
+# ==================================
 
 async def main():
+
     if not BOT_TOKEN:
         raise RuntimeError("BOT_TOKEN is missing!")
 
