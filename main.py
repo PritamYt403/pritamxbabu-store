@@ -72,9 +72,7 @@ def main_keyboard():
                     "success"
                 )
             ],
-            [
-                button("👤 My Profile", "profile", "primary")
-            ],
+            [button("👤 My Profile", "profile", "primary")],
             [
                 button("🎟️ Redeem Code", "redeem", "primary"),
                 button("🆘 Support", "support", "danger")
@@ -132,18 +130,18 @@ def panels_keyboard():
 # ==========================================
 
 NONROOT_PRODUCTS = [
-    ("🎯 AIM HACK NON-ROOT", "nonroot_aim"),
-    ("📲 DRIP CLIENT APK NON-ROOT", "nonroot_drip"),
-    ("💧 DRIP Wire", "nonroot_wire"),
-    ("⚡ JAAT MOD", "nonroot_jaat"),
-    ("🔥 KEDA MOD", "nonroot_keda"),
-    ("🌀 KYROX PANEL", "nonroot_kyrox"),
-    ("💠 MYTH PANEL", "nonroot_myth"),
-    ("👻 PHANTOM NON-ROOT", "nonroot_phantom"),
-    ("🎮 PRIME HOOK NON-ROOT", "nonroot_prime"),
-    ("🚀 REZZX PANEL", "nonroot_rezzx"),
-    ("🛡️ SILENT CHEATS APK", "nonroot_silent"),
-    ("✨ ZYRO NON-ROOT", "nonroot_zyro"),
+    ("🎯 AIM HACK NON-ROOT", "aim"),
+    ("📲 DRIP CLIENT APK NON-ROOT", "drip_client"),
+    ("💧 DRIP WIRE", "drip_wire"),
+    ("⚡ JAAT MOD", "jaat"),
+    ("🔥 KEEDA MOD", "keeda"),
+    ("🌀 KYROX MOD", "kyrox"),
+    ("💠 MYTH PANEL", "myth"),
+    ("👻 PHANTOM NON-ROOT", "phantom"),
+    ("🎮 PRIME HOOK", "prime"),
+    ("🚀 REZZX PANEL", "rezzx"),
+    ("🛡️ SILENT CHEATS", "silent"),
+    ("✨ ZYRRO PANEL", "zyrro"),
 ]
 
 
@@ -154,7 +152,7 @@ def nonroot_keyboard():
         row = [
             button(
                 NONROOT_PRODUCTS[i][0],
-                NONROOT_PRODUCTS[i][1],
+                "product_" + NONROOT_PRODUCTS[i][1],
                 "primary"
             )
         ]
@@ -163,7 +161,7 @@ def nonroot_keyboard():
             row.append(
                 button(
                     NONROOT_PRODUCTS[i + 1][0],
-                    NONROOT_PRODUCTS[i + 1][1],
+                    "product_" + NONROOT_PRODUCTS[i + 1][1],
                     "primary"
                 )
             )
@@ -181,8 +179,181 @@ NONROOT_TEXT = (
     "🛍️ <b>ᴀɴᴅʀᴏɪᴅ ɴᴏɴ-ʀᴏᴏᴛ ᴘᴀɴᴇʟꜱ</b>\n"
     "━━━━━━━━━━━━━━━━━━━━\n\n"
     "⚡ <b>ᴄʜᴏᴏꜱᴇ ʏᴏᴜʀ ᴘʀᴏᴅᴜᴄᴛ:</b>\n\n"
-    "📌 ꜱᴇʟᴇᴄᴛ ᴀɴ ɪᴛᴇᴍ ʙᴇʟᴏᴡ ᴛᴏ ᴠɪᴇᴡ ɪᴛꜱ ᴅᴇᴛᴀɪʟꜱ."
+    "📌 ꜱᴇʟᴇᴄᴛ ᴀɴ ɪᴛᴇᴍ ʙᴇʟᴏᴡ ᴛᴏ ᴠɪᴇᴡ ɪᴛꜱ ᴘᴀᴄᴋᴀɢᴇꜱ."
 )
+
+
+# ==========================================
+# PACKAGE DATABASE
+# Format: (Duration, Price)
+# ==========================================
+
+PACKAGES = {
+
+    "aim": [
+        ("1 Hour", 25),
+        ("3 Hours", 40),
+        ("6 Hours", 65),
+        ("12 Hours", 90),
+        ("1 Day", 135),
+        ("3 Days", 199),
+        ("7 Days", 299),
+        ("1 Month", 899),
+    ],
+
+    "drip_client": [
+        ("1 Day", 49),
+        ("3 Days", 115),
+        ("7 Days", 219),
+        ("15 Days", 349),
+        ("30 Days", 449),
+    ],
+
+    "drip_wire": [
+        ("6 Hours", 50),
+        ("12 Hours", 90),
+        ("1 Day", 159),
+        ("7 Days", 299),
+    ],
+
+    "jaat": [
+        ("2 Hours", 35),
+        ("6 Hours", 79),
+        ("1 Day", 129),
+        ("3 Days", 199),
+        ("7 Days", 385),
+    ],
+
+    "keeda": [
+        ("1 Hour", 25),
+        ("6 Hours", 55),
+        ("12 Hours", 75),
+        ("1 Day", 149),
+        ("3 Days", 249),
+        ("7 Days", 341),
+    ],
+
+    "kyrox": [
+        ("5 Hours", 39),
+        ("12 Hours", 69),
+        ("1 Day", 92),
+        ("7 Days", 284),
+        ("14 Days", 319),
+        ("30 Days", 957),
+    ],
+
+    "myth": [
+        ("1 Hour", 20),
+        ("3 Hours", 39),
+        ("6 Hours", 69),
+        ("12 Hours", 90),
+    ],
+
+    "phantom": [
+        ("1 Hour", 25),
+        ("3 Hours", 40),
+        ("6 Hours", 69),
+        ("12 Hours", 90),
+        ("1 Day", 149),
+        ("3 Days", 239),
+        ("7 Days", 369),
+        ("30 Days", 899),
+    ],
+
+    "prime": [
+        ("1 Day", 40),
+        ("3 Days", 92),
+        ("7 Days", 189),
+    ],
+
+    "rezzx": [
+        ("1 Hour", 20),
+        ("2 Hours", 38),
+        ("3 Hours", 55),
+        ("6 Hours", 79),
+        ("12 Hours", 129),
+        ("1 Day", 167),
+    ],
+
+    "silent": [
+        ("1 Day", 80),
+        ("3 Days", 163),
+        ("7 Days", 225),
+        ("14 Days", 360),
+        ("28 Days", 799),
+    ],
+
+    "zyrro": [
+        ("1 Hour", 15),
+        ("3 Hours", 33),
+        ("6 Hours", 69),
+        ("1 Day", 135),
+    ],
+}
+
+
+# ==========================================
+# PRODUCT NAME DATABASE
+# ==========================================
+
+PRODUCT_NAMES = {
+    slug: name
+    for name, slug in NONROOT_PRODUCTS
+}
+
+
+# ==========================================
+# PACKAGE KEYBOARD
+# ==========================================
+
+def package_keyboard(slug):
+    rows = []
+
+    for index, (duration, price) in enumerate(PACKAGES[slug]):
+        rows.append([
+            button(
+                f"🛒 BUY NOW | {duration} - ₹{price}",
+                f"buy_{slug}_{index}",
+                "success"
+            )
+        ])
+
+    rows.append([
+        button(
+            "⬅️ BACK TO NON-ROOT",
+            "android_nonroot",
+            "danger"
+        )
+    ])
+
+    return InlineKeyboardMarkup(inline_keyboard=rows)
+
+
+# ==========================================
+# PACKAGE PAGE TEXT
+# ==========================================
+
+def package_text(slug):
+    name = PRODUCT_NAMES[slug]
+
+    lines = [
+        f"📦 <b>{escape(name)}</b>",
+        "━━━━━━━━━━━━━━━━━━━━",
+        "",
+        "💎 <b>ꜱᴇʟᴇᴄᴛ ʏᴏᴜʀ ᴘᴀᴄᴋᴀɢᴇ</b>",
+        "",
+    ]
+
+    for duration, price in PACKAGES[slug]:
+        lines.append(f"⏱️ {duration}  —  ₹{price}")
+
+    lines.extend([
+        "",
+        "━━━━━━━━━━━━━━━━━━━━",
+        "👇 <b>ᴄʜᴏᴏꜱᴇ ʏᴏᴜʀ ᴘᴀᴄᴋᴀɢᴇ ʙᴇʟᴏᴡ.</b>"
+    ])
+
+    return "\n".join(lines)
 
 
 # ==========================================
@@ -330,15 +501,6 @@ OTHER_TEXTS = {
         "👨‍💻 @PritamTown\n\n"
         "━━━━━━━━━━━━━━━━━━━━\n"
         "💚 ᴡᴇ ᴀʀᴇ ʜᴀᴘᴘʏ ᴛᴏ ʜᴇʟᴘ!"
-    ),
-
-    "setup": (
-        "📦 <b>ꜱᴇᴛᴜᴘ + ꜰɪʟᴇ</b>\n"
-        "━━━━━━━━━━━━━━━━━━━━\n\n"
-        "📁 ꜱᴇᴛᴜᴘ ɢᴜɪᴅᴇꜱ\n"
-        "📂 ᴘʀᴏᴅᴜᴄᴛ ꜰɪʟᴇꜱ\n"
-        "📖 ɪɴꜱᴛᴀʟʟᴀᴛɪᴏɴ ɢᴜɪᴅᴇꜱ\n\n"
-        "📢 ᴄᴏɴᴛᴇɴᴛ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ."
     )
 }
 
@@ -419,36 +581,33 @@ async def open_nonroot(callback: CallbackQuery):
 
 
 # ==========================================
-# NON-ROOT PRODUCT DETAILS
+# OPEN PRODUCT PACKAGE PAGE
 # ==========================================
 
-@dp.callback_query(F.data.startswith("nonroot_"))
-async def open_nonroot_product(callback: CallbackQuery):
-    selected = next(
-        (
-            title for title, data in NONROOT_PRODUCTS
-            if data == callback.data
-        ),
-        None
-    )
+@dp.callback_query(F.data.startswith("product_"))
+async def open_product(callback: CallbackQuery):
+    slug = callback.data.replace("product_", "", 1)
 
-    if not selected:
+    if slug not in PACKAGES:
         await callback.answer("Product not found!", show_alert=True)
         return
 
-    product_text = (
-        f"📦 <b>{escape(selected)}</b>\n"
-        "━━━━━━━━━━━━━━━━━━━━\n\n"
-        "📝 ᴘʀᴏᴅᴜᴄᴛ ᴅᴇᴛᴀɪʟꜱ\n\n"
-        "💰 ᴘʀɪᴄᴇ: ᴛᴏ ʙᴇ ᴀᴅᴅᴇᴅ\n"
-        "📦 ᴀᴠᴀɪʟᴀʙɪʟɪᴛʏ: ᴛᴏ ʙᴇ ᴜᴘᴅᴀᴛᴇᴅ\n\n"
-        "📢 ᴘᴀᴄᴋᴀɢᴇ ᴅᴇᴛᴀɪʟꜱ ᴡɪʟʟ ʙᴇ ᴀᴅᴅᴇᴅ ꜱᴏᴏɴ."
-    )
-
     await show_page(
         callback,
-        product_text,
-        back_button("android_nonroot", "⬅️ BACK TO NON-ROOT")
+        package_text(slug),
+        package_keyboard(slug)
+    )
+
+
+# ==========================================
+# BUY NOW PLACEHOLDER
+# ==========================================
+
+@dp.callback_query(F.data.startswith("buy_"))
+async def buy_package(callback: CallbackQuery):
+    await callback.answer(
+        "🛒 Ordering system coming soon!",
+        show_alert=True
     )
 
 
