@@ -21,14 +21,16 @@ from aiogram.types import (
 # ==========================================
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
-
 SUPABASE_URL = os.getenv("SUPABASE_URL")
 SUPABASE_SECRET_KEY = os.getenv("SUPABASE_SECRET_KEY")
 
 if not BOT_TOKEN:
     raise RuntimeError("BOT_TOKEN is missing!")
 
-logging.basicConfig(level=logging.INFO)
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(message)s"
+)
 
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
@@ -47,7 +49,6 @@ async def save_user_to_supabase(user):
 
     headers = {
         "apikey": SUPABASE_SECRET_KEY,
-        "Authorization": f"Bearer {SUPABASE_SECRET_KEY}",
         "Content-Type": "application/json",
         "Prefer": "resolution=merge-duplicates,return=minimal",
     }
@@ -62,17 +63,35 @@ async def save_user_to_supabase(user):
         "last_seen": now,
     }
 
-    async with httpx.AsyncClient(timeout=15) as client:
-        response = await client.post(
-            url,
-            params={"on_conflict": "telegram_id"},
-            headers=headers,
-            json=payload,
+    try:
+        async with httpx.AsyncClient(timeout=20) as client:
+            response = await client.post(
+                url,
+                params={"on_conflict": "telegram_id"},
+                headers=headers,
+                json=payload,
+            )
+
+            if response.status_code >= 400:
+                logging.error(
+                    "SUPABASE HTTP ERROR: %s",
+                    response.status_code
+                )
+                logging.error(
+                    "SUPABASE RESPONSE: %s",
+                    response.text[:2000]
+                )
+
+            response.raise_for_status()
+
+        logging.info(
+            "User %s successfully synced with Supabase",
+            user.id
         )
 
-        response.raise_for_status()
-
-    logging.info("Telegram user %s synced with Supabase", user.id)
+    except Exception:
+        logging.exception("Supabase user sync failed")
+        raise
 
 
 # ==========================================
@@ -276,7 +295,6 @@ NONROOT_TEXT = (
 # ==========================================
 
 PACKAGES = {
-
     "aim": [
         ("1 Hour", 25),
         ("3 Hours", 40),
