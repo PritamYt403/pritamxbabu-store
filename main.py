@@ -2,6 +2,7 @@
 import asyncio
 import logging
 import os
+from html import escape
 
 from aiogram import Bot, Dispatcher, F
 from aiogram.filters import CommandStart
@@ -13,10 +14,13 @@ from aiogram.types import (
 
 # ==========================================
 # PRITAM X BABU STORE
-# COLORED KEYBOARD VERSION
+# PREMIUM COLORED MENU
 # ==========================================
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
+
+if not BOT_TOKEN:
+    raise RuntimeError("BOT_TOKEN is missing! Add it to GitHub Secrets.")
 
 logging.basicConfig(level=logging.INFO)
 
@@ -25,40 +29,53 @@ dp = Dispatcher()
 
 
 # ==========================================
-# MAIN COLORED MENU
+# BUTTON TEXTS
+# ==========================================
+
+SHOP = "🛒 Shop / Store Product"
+BALANCE = "💰 Add Balance"
+SETUP = "📦 Setup + File"
+PROFILE = "👤 My Profile + Key History"
+REDEEM = "🎟️ Redeem Code"
+SUPPORT = "🆘 Support"
+BACK = "⬅️ Back to Main Menu"
+
+
+# ==========================================
+# MAIN COLORED KEYBOARD
 # ==========================================
 
 main_keyboard = ReplyKeyboardMarkup(
     keyboard=[
         [
             KeyboardButton(
-                text="🛒 Shop / Store Product",
+                text=SHOP,
                 style="primary"
             )
         ],
         [
             KeyboardButton(
-                text="💰 Add Balance",
+                text=BALANCE,
                 style="success"
             ),
             KeyboardButton(
-                text="📦 Setup + File",
+                text=SETUP,
                 style="primary"
             )
         ],
         [
             KeyboardButton(
-                text="👤 My Profile + Key History",
+                text=PROFILE,
                 style="primary"
             )
         ],
         [
             KeyboardButton(
-                text="🎟️ Redeem Code",
+                text=REDEEM,
                 style="primary"
             ),
             KeyboardButton(
-                text="🆘 Support",
+                text=SUPPORT,
                 style="danger"
             )
         ]
@@ -70,20 +87,21 @@ main_keyboard = ReplyKeyboardMarkup(
 
 
 # ==========================================
-# BACK BUTTON
+# BACK KEYBOARD
 # ==========================================
 
 back_keyboard = ReplyKeyboardMarkup(
     keyboard=[
         [
             KeyboardButton(
-                text="⬅️ Back to Main Menu",
-                style="danger"
+                text=BACK,
+                style="primary"
             )
         ]
     ],
     resize_keyboard=True,
-    is_persistent=True
+    is_persistent=True,
+    input_field_placeholder="Go back to main menu..."
 )
 
 
@@ -93,11 +111,13 @@ back_keyboard = ReplyKeyboardMarkup(
 
 def get_welcome_text(first_name):
 
+    safe_name = escape(first_name)
+
     return (
         "🏪 <b>ᴘʀɪᴛᴀᴍ x ʙᴀʙᴜ ꜱᴛᴏʀᴇ</b>\n"
         "━━━━━━━━━━━━━━━━━━\n\n"
 
-        f"👋 ʜᴇʟʟᴏ, <b>{first_name.upper()}!</b>\n\n"
+        f"👋 ʜᴇʟʟᴏ, <b>{safe_name}!</b>\n\n"
 
         "🔑 <b>ᴘʀᴇᴍɪᴜᴍ ᴅɪɢɪᴛᴀʟ ᴋᴇʏꜱ</b>\n\n"
 
@@ -114,7 +134,7 @@ def get_welcome_text(first_name):
 
 
 # ==========================================
-# START
+# START COMMAND
 # ==========================================
 
 @dp.message(CommandStart())
@@ -131,10 +151,9 @@ async def start_command(message: Message):
 
 # ==========================================
 # BACK TO MAIN MENU
-# REGISTER BEFORE OTHER MENU HANDLERS
 # ==========================================
 
-@dp.message(F.text == "⬅️ Back to Main Menu")
+@dp.message(F.text == BACK)
 async def back_to_home(message: Message):
 
     first_name = message.from_user.first_name or "User"
@@ -150,7 +169,7 @@ async def back_to_home(message: Message):
 # CUSTOMER SUPPORT
 # ==========================================
 
-@dp.message(F.text == "🆘 Support")
+@dp.message(F.text == SUPPORT)
 async def support_handler(message: Message):
 
     support_text = (
@@ -167,10 +186,10 @@ async def support_handler(message: Message):
         "💬 <b>ᴅɪʀᴇᴄᴛ ᴄᴏɴᴛᴀᴄᴛ:</b>\n\n"
 
         '👨‍💻 <a href="https://t.me/BabuGamerXSeller">'
-        '@BabuGamerXSeller</a>\n'
+        "@BabuGamerXSeller</a>\n"
 
         '👨‍💻 <a href="https://t.me/PritamTown">'
-        '@PritamTown</a>\n\n'
+        "@PritamTown</a>\n\n"
 
         "━━━━━━━━━━━━━━━━━━\n"
         "💚 ᴡᴇ ᴀʀᴇ ʜᴀᴘᴘʏ ᴛᴏ ʜᴇʟᴘ!\n\n"
@@ -192,52 +211,54 @@ async def support_handler(message: Message):
 
 responses = {
 
-    "🛒 Shop / Store Product": (
+    SHOP: (
         "🛒 <b>ᴘʀᴏᴅᴜᴄᴛ ꜱᴛᴏʀᴇ</b>\n"
         "━━━━━━━━━━━━━━━━━━\n\n"
         "✨ ᴡᴇʟᴄᴏᴍᴇ ᴛᴏ ᴏᴜʀ ᴅɪɢɪᴛᴀʟ ꜱᴛᴏʀᴇ!\n\n"
         "🛍️ ᴘʀᴇᴍɪᴜᴍ ᴘʀᴏᴅᴜᴄᴛ ᴄᴏʟʟᴇᴄᴛɪᴏɴ\n"
-        "⚡ ꜰᴀꜱᴛ ᴅᴇʟɪᴠᴇʀʏ\n\n"
-        "ᴘʀᴏᴅᴜᴄᴛ ᴄᴀᴛᴀʟᴏɢ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ.\n\n"
+        "⚡ ꜰᴀꜱᴛ ᴅᴇʟɪᴠᴇʀʏ\n"
+        "🔐 ꜱᴇᴄᴜʀᴇ ᴏʀᴅᴇʀ ᴇxᴘᴇʀɪᴇɴᴄᴇ\n\n"
+        "📢 ᴘʀᴏᴅᴜᴄᴛ ᴄᴀᴛᴀʟᴏɢ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ.\n\n"
         "━━━━━━━━━━━━━━━━━━"
     ),
 
-    "💰 Add Balance": (
+    BALANCE: (
         "💰 <b>ᴀᴅᴅ ʙᴀʟᴀɴᴄᴇ</b>\n"
         "━━━━━━━━━━━━━━━━━━\n\n"
         "👛 ᴍᴀɴᴀɢᴇ ʏᴏᴜʀ ꜱᴛᴏʀᴇ ʙᴀʟᴀɴᴄᴇ.\n\n"
-        "💳 ᴛᴏᴘ-ᴜᴘ ᴏᴘᴛɪᴏɴꜱ\n"
+        "💳 ʙᴀʟᴀɴᴄᴇ ᴛᴏᴘ-ᴜᴘ\n"
         "📋 ᴛʀᴀɴꜱᴀᴄᴛɪᴏɴ ʜɪꜱᴛᴏʀʏ\n\n"
-        "ʙᴀʟᴀɴᴄᴇ ꜱʏꜱᴛᴇᴍ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ.\n\n"
+        "📢 ʙᴀʟᴀɴᴄᴇ ꜱʏꜱᴛᴇᴍ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ.\n\n"
         "━━━━━━━━━━━━━━━━━━"
     ),
 
-    "📦 Setup + File": (
+    SETUP: (
         "📦 <b>ꜱᴇᴛᴜᴘ + ꜰɪʟᴇ</b>\n"
         "━━━━━━━━━━━━━━━━━━\n\n"
         "📁 ꜱᴇᴛᴜᴘ ɢᴜɪᴅᴇꜱ\n"
         "📂 ᴘʀᴏᴅᴜᴄᴛ ꜰɪʟᴇꜱ\n"
         "📖 ɪɴꜱᴛᴀʟʟᴀᴛɪᴏɴ ɪɴꜱᴛʀᴜᴄᴛɪᴏɴꜱ\n\n"
-        "ᴄᴏɴᴛᴇɴᴛ ᴡɪʟʟ ʙᴇ ᴀᴅᴅᴇᴅ ꜱᴏᴏɴ.\n\n"
+        "📢 ᴄᴏɴᴛᴇɴᴛ ᴡɪʟʟ ʙᴇ ᴀᴅᴅᴇᴅ ꜱᴏᴏɴ.\n\n"
         "━━━━━━━━━━━━━━━━━━"
     ),
 
-    "👤 My Profile + Key History": (
-        "👤 <b>ᴍʏ ᴘʀᴏꜰɪʟᴇ</b>\n"
+    PROFILE: (
+        "👤 <b>ᴍʏ ᴘʀᴏꜰɪʟᴇ + ᴋᴇʏ ʜɪꜱᴛᴏʀʏ</b>\n"
         "━━━━━━━━━━━━━━━━━━\n\n"
         "🪪 ʏᴏᴜʀ ᴘᴇʀꜱᴏɴᴀʟ ꜱᴛᴏʀᴇ ᴘʀᴏꜰɪʟᴇ.\n\n"
         "📦 ᴘᴜʀᴄʜᴀꜱᴇ ʜɪꜱᴛᴏʀʏ\n"
         "🔑 ᴋᴇʏ ʜɪꜱᴛᴏʀʏ\n"
         "💰 ᴀᴄᴄᴏᴜɴᴛ ʙᴀʟᴀɴᴄᴇ\n\n"
-        "ᴘʀᴏꜰɪʟᴇ ꜱʏꜱᴛᴇᴍ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ.\n\n"
+        "📢 ᴘʀᴏꜰɪʟᴇ ꜱʏꜱᴛᴇᴍ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ.\n\n"
         "━━━━━━━━━━━━━━━━━━"
     ),
 
-    "🎟️ Redeem Code": (
+    REDEEM: (
         "🎟️ <b>ʀᴇᴅᴇᴇᴍ ᴄᴏᴅᴇ</b>\n"
         "━━━━━━━━━━━━━━━━━━\n\n"
         "🎁 ʜᴀᴠᴇ ᴀ ʀᴇᴅᴇᴇᴍ ᴄᴏᴅᴇ?\n\n"
-        "ʀᴇᴅᴇᴍᴘᴛɪᴏɴ ꜱʏꜱᴛᴇᴍ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ.\n\n"
+        "ᴄᴏᴅᴇ ʀᴇᴅᴇᴍᴘᴛɪᴏɴ ꜱʏꜱᴛᴇᴍ "
+        "ᴡɪʟʟ ʙᴇ ᴀᴅᴅᴇᴅ ꜱᴏᴏɴ.\n\n"
         "━━━━━━━━━━━━━━━━━━\n"
         "✨ ᴛʜᴀɴᴋ ʏᴏᴜ!"
     )
@@ -248,13 +269,16 @@ responses = {
 # MENU HANDLER
 # ==========================================
 
-@dp.message(F.text.in_(responses.keys()))
+@dp.message(F.text.in_(list(responses.keys())))
 async def menu_handler(message: Message):
 
-    text = responses.get(message.text)
+    section_text = responses.get(message.text)
+
+    if section_text is None:
+        return
 
     await message.answer(
-        text,
+        section_text,
         reply_markup=back_keyboard,
         parse_mode="HTML"
     )
@@ -265,9 +289,6 @@ async def menu_handler(message: Message):
 # ==========================================
 
 async def main():
-
-    if not BOT_TOKEN:
-        raise RuntimeError("BOT_TOKEN is missing!")
 
     await dp.start_polling(bot)
 
