@@ -3,6 +3,9 @@ import asyncio
 import logging
 import os
 from html import escape
+from datetime import datetime, timezone
+
+import httpx
 
 from aiogram import Bot, Dispatcher, F
 from aiogram.filters import CommandStart
@@ -19,6 +22,9 @@ from aiogram.types import (
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
 
+SUPABASE_URL = os.getenv("SUPABASE_URL")
+SUPABASE_SECRET_KEY = os.getenv("SUPABASE_SECRET_KEY")
+
 if not BOT_TOKEN:
     raise RuntimeError("BOT_TOKEN is missing!")
 
@@ -26,6 +32,47 @@ logging.basicConfig(level=logging.INFO)
 
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
+
+
+# ==========================================
+# SUPABASE USER SYNC
+# ==========================================
+
+async def save_user_to_supabase(user):
+    if not SUPABASE_URL or not SUPABASE_SECRET_KEY:
+        logging.error("Supabase environment variables are missing!")
+        return
+
+    url = f"{SUPABASE_URL.rstrip('/')}/rest/v1/store_users"
+
+    headers = {
+        "apikey": SUPABASE_SECRET_KEY,
+        "Authorization": f"Bearer {SUPABASE_SECRET_KEY}",
+        "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates,return=minimal",
+    }
+
+    now = datetime.now(timezone.utc).isoformat()
+
+    payload = {
+        "telegram_id": user.id,
+        "username": user.username,
+        "full_name": user.full_name,
+        "updated_at": now,
+        "last_seen": now,
+    }
+
+    async with httpx.AsyncClient(timeout=15) as client:
+        response = await client.post(
+            url,
+            params={"on_conflict": "telegram_id"},
+            headers=headers,
+            json=payload,
+        )
+
+        response.raise_for_status()
+
+    logging.info("Telegram user %s synced with Supabase", user.id)
 
 
 # ==========================================
@@ -119,7 +166,6 @@ def deposit_text():
     )
 
 
-# Temporary custom amount input tracking
 pending_custom_amount = set()
 
 
@@ -548,6 +594,11 @@ OTHER_TEXTS = {
 @dp.message(CommandStart())
 async def start_command(message: Message):
     name = message.from_user.first_name or "User"
+
+    try:
+        await save_user_to_supabase(message.from_user)
+    except Exception:
+        logging.exception("Supabase user sync failed")
 
     await message.answer(
         welcome_text(name),
