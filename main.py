@@ -112,7 +112,7 @@ def balance_keyboard():
 
 def deposit_text():
     return (
-        "💳 <b>- UPI DEPOSIT -</b>\n"
+        "💳 <b>- UPI DEPOSIT - 💳</b>\n"
         "━━━━━━━━━━━━━━━━━━━━\n\n"
         "💰 <b>Select amount to deposit:</b>\n\n"
         "👇 Choose an amount below."
