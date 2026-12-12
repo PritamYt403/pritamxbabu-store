@@ -14,10 +14,10 @@ from aiogram.types import (
 
 # ==================================
 # PRITAM X BABU STORE
-# BASIC INLINE KEYBOARD VERSION
 # ==================================
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
+SUPPORT_USERNAME = os.getenv("SUPPORT_USERNAME", "")
 
 logging.basicConfig(level=logging.INFO)
 
@@ -26,7 +26,7 @@ dp = Dispatcher()
 
 
 # ==================================
-# INLINE MENU BUTTONS
+# MAIN MENU
 # ==================================
 
 main_keyboard = InlineKeyboardMarkup(
@@ -68,6 +68,22 @@ main_keyboard = InlineKeyboardMarkup(
 
 
 # ==================================
+# BACK BUTTON
+# ==================================
+
+back_keyboard = InlineKeyboardMarkup(
+    inline_keyboard=[
+        [
+            InlineKeyboardButton(
+                text="⬅️ Back to Main Menu",
+                callback_data="menu_home"
+            )
+        ]
+    ]
+)
+
+
+# ==================================
 # START COMMAND
 # ==================================
 
@@ -98,29 +114,115 @@ async def start_command(message: Message):
 
 
 # ==================================
-# BUTTON CALLBACK HANDLER
+# SUPPORT BUTTON
+# ==================================
+
+@dp.callback_query(F.data == "menu_support")
+async def support_handler(callback: CallbackQuery):
+
+    if SUPPORT_USERNAME:
+        support_text = (
+            "🆘 <b>CUSTOMER SUPPORT</b>\n\n"
+            "Need help? Contact our support team.\n\n"
+            "👨‍💻 <b>Support:</b> "
+            f"@{SUPPORT_USERNAME.lstrip('@')}\n\n"
+            "━━━━━━━━━━━━━━━━━━\n"
+            "We are here to help you! 💛"
+        )
+    else:
+        support_text = (
+            "🆘 <b>CUSTOMER SUPPORT</b>\n\n"
+            "Need help with our store?\n\n"
+            "Please contact the store administrator "
+            "for assistance.\n\n"
+            "━━━━━━━━━━━━━━━━━━\n"
+            "💛 Support contact will be updated soon."
+        )
+
+    await callback.answer()
+
+    await callback.message.edit_text(
+        support_text,
+        reply_markup=back_keyboard,
+        parse_mode="HTML"
+    )
+
+
+# ==================================
+# BACK TO MAIN MENU
+# ==================================
+
+@dp.callback_query(F.data == "menu_home")
+async def back_to_home(callback: CallbackQuery):
+
+    first_name = callback.from_user.first_name or "User"
+
+    welcome_text = (
+        "🏪 <b>PRITAM X BABU STORE</b> 🏪\n\n"
+        f"👋 <b>HELLO, {first_name.upper()}!</b>\n\n"
+        "🔑 <b>PREMIUM DIGITAL PRODUCTS</b>\n"
+        "⚡ Fast and simple store experience.\n\n"
+        "🛒 Browse our product catalog\n"
+        "📦 Setup and file information\n"
+        "👤 Profile and order history\n"
+        "🎟️ Redeem your code\n"
+        "🆘 Contact support\n\n"
+        "━━━━━━━━━━━━━━━━━━\n\n"
+        "<b>TAP ANY BUTTON BELOW TO BEGIN.</b>"
+    )
+
+    await callback.answer()
+
+    await callback.message.edit_text(
+        welcome_text,
+        reply_markup=main_keyboard,
+        parse_mode="HTML"
+    )
+
+
+# ==================================
+# OTHER MENU BUTTONS
 # ==================================
 
 @dp.callback_query(F.data.startswith("menu_"))
 async def menu_handler(callback: CallbackQuery):
 
     responses = {
-        "menu_shop": "🛒 Product Store\n\nComing Soon! 🚀",
-        "menu_balance": "💰 Add Balance\n\nComing Soon! 🚀",
-        "menu_setup": "📦 Setup + File\n\nComing Soon! 🚀",
-        "menu_profile": "👤 My Profile + Key History\n\nComing Soon! 🚀",
-        "menu_redeem": "🎟️ Redeem Code\n\nComing Soon! 🚀",
-        "menu_support": "🆘 Support\n\nComing Soon! 🚀",
+        "menu_shop": (
+            "🛒 <b>PRODUCT STORE</b>\n\n"
+            "Our product catalog is coming soon! 🚀"
+        ),
+        "menu_balance": (
+            "💰 <b>ADD BALANCE</b>\n\n"
+            "Balance feature is coming soon! 🚀"
+        ),
+        "menu_setup": (
+            "📦 <b>SETUP + FILE</b>\n\n"
+            "Setup and file section is coming soon! 🚀"
+        ),
+        "menu_profile": (
+            "👤 <b>MY PROFILE + KEY HISTORY</b>\n\n"
+            "Profile feature is coming soon! 🚀"
+        ),
+        "menu_redeem": (
+            "🎟️ <b>REDEEM CODE</b>\n\n"
+            "Redeem feature is coming soon! 🚀"
+        ),
     }
 
-    text = responses.get(
-        callback.data,
-        "This feature is coming soon! 🚀"
-    )
+    text = responses.get(callback.data)
+
+    if text is None:
+        await callback.answer()
+        return
 
     await callback.answer()
 
-    await callback.message.answer(text)
+    await callback.message.edit_text(
+        text,
+        reply_markup=back_keyboard,
+        parse_mode="HTML"
+    )
 
 
 # ==================================
