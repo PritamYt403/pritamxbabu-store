@@ -117,36 +117,60 @@ async def start_command(message: Message):
 # SUPPORT BUTTON
 # ==================================
 
+
+# ==================================
+# CUSTOMER SUPPORT
+# ==================================
+
 @dp.callback_query(F.data == "menu_support")
 async def support_handler(callback: CallbackQuery):
 
-    if SUPPORT_USERNAME:
-        support_text = (
-            "🆘 <b>CUSTOMER SUPPORT</b>\n\n"
-            "Need help? Contact our support team.\n\n"
-            "👨‍💻 <b>Support:</b> "
-            f"@{SUPPORT_USERNAME.lstrip('@')}\n\n"
-            "━━━━━━━━━━━━━━━━━━\n"
-            "We are here to help you! 💛"
-        )
-    else:
-        support_text = (
-            "🆘 <b>CUSTOMER SUPPORT</b>\n\n"
-            "Need help with our store?\n\n"
-            "Please contact the store administrator "
-            "for assistance.\n\n"
-            "━━━━━━━━━━━━━━━━━━\n"
-            "💛 Support contact will be updated soon."
-        )
+    support_text = (
+        "🆘 <b>CUSTOMER SUPPORT</b>\n"
+        "━━━━━━━━━━━━━━━━━━\n\n"
+        "👋 <b>Hello! Need Help?</b>\n\n"
+        "If you face any problems with our store, "
+        "products, payments or orders, feel free "
+        "to contact our support team.\n\n"
+        "💬 <b>DM us anytime:</b>\n\n"
+        "👨‍💻 @BabuGamerXSeller\n"
+        "👨‍💻 @PritamTown\n\n"
+        "━━━━━━━━━━━━━━━━━━\n"
+        "💛 We are always happy to help you!\n\n"
+        "🙏 Thank you for choosing "
+        "<b>PRITAM X BABU STORE</b>."
+    )
+
+    support_keyboard = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text="👨‍💻 Contact Support 1",
+                    url="https://t.me/BabuGamerXSeller"
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    text="👨‍💻 Contact Support 2",
+                    url="https://t.me/PritamTown"
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    text="⬅️ Back to Main Menu",
+                    callback_data="menu_home"
+                )
+            ]
+        ]
+    )
 
     await callback.answer()
 
     await callback.message.edit_text(
         support_text,
-        reply_markup=back_keyboard,
+        reply_markup=support_keyboard,
         parse_mode="HTML"
     )
-
 
 # ==================================
 # BACK TO MAIN MENU
