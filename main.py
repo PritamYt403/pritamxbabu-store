@@ -27,6 +27,9 @@ SUPABASE_SECRET_KEY = os.getenv("SUPABASE_SECRET_KEY")
 if not BOT_TOKEN:
     raise RuntimeError("BOT_TOKEN is missing!")
 
+if not SUPABASE_URL or not SUPABASE_SECRET_KEY:
+    raise RuntimeError("Supabase environment variables are missing!")
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s | %(levelname)s | %(message)s"
@@ -37,19 +40,22 @@ dp = Dispatcher()
 
 
 # ==========================================
-# SUPABASE USER SYNC
+# SUPABASE HELPERS
 # ==========================================
 
-async def save_user_to_supabase(user):
-    if not SUPABASE_URL or not SUPABASE_SECRET_KEY:
-        logging.error("Supabase environment variables are missing!")
-        return
+def supabase_headers():
+    return {
+        "apikey": SUPABASE_SECRET_KEY,
+        "Authorization": f"Bearer {SUPABASE_SECRET_KEY}",
+        "Content-Type": "application/json",
+    }
 
+
+async def save_user_to_supabase(user):
     url = f"{SUPABASE_URL.rstrip('/')}/rest/v1/store_users"
 
     headers = {
-        "apikey": SUPABASE_SECRET_KEY,
-        "Content-Type": "application/json",
+        **supabase_headers(),
         "Prefer": "resolution=merge-duplicates,return=minimal",
     }
 
@@ -63,35 +69,40 @@ async def save_user_to_supabase(user):
         "last_seen": now,
     }
 
-    try:
-        async with httpx.AsyncClient(timeout=20) as client:
-            response = await client.post(
-                url,
-                params={"on_conflict": "telegram_id"},
-                headers=headers,
-                json=payload,
-            )
-
-            if response.status_code >= 400:
-                logging.error(
-                    "SUPABASE HTTP ERROR: %s",
-                    response.status_code
-                )
-                logging.error(
-                    "SUPABASE RESPONSE: %s",
-                    response.text[:2000]
-                )
-
-            response.raise_for_status()
-
-        logging.info(
-            "User %s successfully synced with Supabase",
-            user.id
+    async with httpx.AsyncClient(timeout=20) as client:
+        response = await client.post(
+            url,
+            params={"on_conflict": "telegram_id"},
+            headers=headers,
+            json=payload,
         )
 
-    except Exception:
-        logging.exception("Supabase user sync failed")
-        raise
+        if response.status_code >= 400:
+            logging.error("SUPABASE SYNC ERROR: %s", response.text[:2000])
+
+        response.raise_for_status()
+
+
+async def get_user_profile(telegram_id):
+    url = f"{SUPABASE_URL.rstrip('/')}/rest/v1/store_users"
+
+    params = {
+        "select": "telegram_id,username,full_name,balance",
+        "telegram_id": f"eq.{telegram_id}",
+        "limit": "1",
+    }
+
+    async with httpx.AsyncClient(timeout=20) as client:
+        response = await client.get(
+            url,
+            params=params,
+            headers=supabase_headers(),
+        )
+
+        response.raise_for_status()
+        data = response.json()
+
+    return data[0] if data else None
 
 
 # ==========================================
@@ -144,6 +155,52 @@ def main_keyboard():
                 button("🆘 Support", "support", "danger")
             ]
         ]
+    )
+
+
+# ==========================================
+# PROFILE SYSTEM
+# ==========================================
+
+def profile_keyboard():
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [button("🔄 Refresh Profile", "profile", "success")],
+            [button("⬅️ BACK TO MAIN MENU", "home", "danger")]
+        ]
+    )
+
+
+def format_profile(profile, telegram_user):
+    full_name = escape(
+        str(profile.get("full_name") or telegram_user.full_name)
+    )
+
+    username = profile.get("username") or telegram_user.username
+
+    username_text = (
+        f"@{escape(str(username))}"
+        if username
+        else "Not set"
+    )
+
+    telegram_id = escape(str(profile.get("telegram_id") or telegram_user.id))
+
+    try:
+        balance = float(profile.get("balance") or 0)
+    except (ValueError, TypeError):
+        balance = 0.0
+
+    return (
+        "👤 <b>MY PROFILE</b>\n"
+        "━━━━━━━━━━━━━━━━━━━━\n\n"
+        f"🪪 <b>Name:</b> {full_name}\n\n"
+        f"🆔 <b>Telegram ID:</b> <code>{telegram_id}</code>\n\n"
+        f"🔗 <b>Username:</b> {username_text}\n\n"
+        "━━━━━━━━━━━━━━━━━━━━\n"
+        f"💰 <b>Account Balance: ₹{balance:,.2f}</b>\n"
+        "━━━━━━━━━━━━━━━━━━━━\n\n"
+        "🔄 Tap Refresh Profile to get your latest balance."
     )
 
 
@@ -296,102 +353,52 @@ NONROOT_TEXT = (
 
 PACKAGES = {
     "aim": [
-        ("1 Hour", 25),
-        ("3 Hours", 40),
-        ("6 Hours", 65),
-        ("12 Hours", 90),
-        ("1 Day", 135),
-        ("3 Days", 199),
-        ("7 Days", 299),
-        ("1 Month", 899),
+        ("1 Hour", 25), ("3 Hours", 40), ("6 Hours", 65),
+        ("12 Hours", 90), ("1 Day", 135), ("3 Days", 199),
+        ("7 Days", 299), ("1 Month", 899),
     ],
-
     "drip_client": [
-        ("1 Day", 49),
-        ("3 Days", 115),
-        ("7 Days", 219),
-        ("15 Days", 349),
-        ("30 Days", 449),
+        ("1 Day", 49), ("3 Days", 115), ("7 Days", 219),
+        ("15 Days", 349), ("30 Days", 449),
     ],
-
     "drip_wire": [
-        ("6 Hours", 50),
-        ("12 Hours", 90),
-        ("1 Day", 159),
-        ("7 Days", 299),
+        ("6 Hours", 50), ("12 Hours", 90),
+        ("1 Day", 159), ("7 Days", 299),
     ],
-
     "jaat": [
-        ("2 Hours", 35),
-        ("6 Hours", 79),
-        ("1 Day", 129),
-        ("3 Days", 199),
-        ("7 Days", 385),
+        ("2 Hours", 35), ("6 Hours", 79), ("1 Day", 129),
+        ("3 Days", 199), ("7 Days", 385),
     ],
-
     "keeda": [
-        ("1 Hour", 25),
-        ("6 Hours", 55),
-        ("12 Hours", 75),
-        ("1 Day", 149),
-        ("3 Days", 249),
-        ("7 Days", 341),
+        ("1 Hour", 25), ("6 Hours", 55), ("12 Hours", 75),
+        ("1 Day", 149), ("3 Days", 249), ("7 Days", 341),
     ],
-
     "kyrox": [
-        ("5 Hours", 39),
-        ("12 Hours", 69),
-        ("1 Day", 92),
-        ("7 Days", 284),
-        ("14 Days", 319),
-        ("30 Days", 957),
+        ("5 Hours", 39), ("12 Hours", 69), ("1 Day", 92),
+        ("7 Days", 284), ("14 Days", 319), ("30 Days", 957),
     ],
-
     "myth": [
-        ("1 Hour", 20),
-        ("3 Hours", 39),
-        ("6 Hours", 69),
+        ("1 Hour", 20), ("3 Hours", 39), ("6 Hours", 69),
         ("12 Hours", 90),
     ],
-
     "phantom": [
-        ("1 Hour", 25),
-        ("3 Hours", 40),
-        ("6 Hours", 69),
-        ("12 Hours", 90),
-        ("1 Day", 149),
-        ("3 Days", 239),
-        ("7 Days", 369),
-        ("30 Days", 899),
+        ("1 Hour", 25), ("3 Hours", 40), ("6 Hours", 69),
+        ("12 Hours", 90), ("1 Day", 149), ("3 Days", 239),
+        ("7 Days", 369), ("30 Days", 899),
     ],
-
     "prime": [
-        ("1 Day", 40),
-        ("3 Days", 92),
-        ("7 Days", 189),
+        ("1 Day", 40), ("3 Days", 92), ("7 Days", 189),
     ],
-
     "rezzx": [
-        ("1 Hour", 20),
-        ("2 Hours", 38),
-        ("3 Hours", 55),
-        ("6 Hours", 79),
-        ("12 Hours", 129),
-        ("1 Day", 167),
+        ("1 Hour", 20), ("2 Hours", 38), ("3 Hours", 55),
+        ("6 Hours", 79), ("12 Hours", 129), ("1 Day", 167),
     ],
-
     "silent": [
-        ("1 Day", 80),
-        ("3 Days", 163),
-        ("7 Days", 225),
-        ("14 Days", 360),
-        ("28 Days", 799),
+        ("1 Day", 80), ("3 Days", 163), ("7 Days", 225),
+        ("14 Days", 360), ("28 Days", 799),
     ],
-
     "zyrro": [
-        ("1 Hour", 15),
-        ("3 Hours", 33),
-        ("6 Hours", 69),
+        ("1 Hour", 15), ("3 Hours", 33), ("6 Hours", 69),
         ("1 Day", 135),
     ],
 }
@@ -424,11 +431,7 @@ def package_keyboard(slug):
         ])
 
     rows.append([
-        button(
-            "⬅️ BACK TO NON-ROOT",
-            "android_nonroot",
-            "danger"
-        )
+        button("⬅️ BACK TO NON-ROOT", "android_nonroot", "danger")
     ])
 
     return InlineKeyboardMarkup(inline_keyboard=rows)
@@ -471,13 +474,11 @@ PANEL_TEXTS = {
         "━━━━━━━━━━━━━━━━━━━━\n\n"
         "📦 ᴘʀᴏᴅᴜᴄᴛ ʟɪꜱᴛ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ."
     ),
-
     "pc_panel": (
         "💻 <b>ᴘᴄ ᴘᴀɴᴇʟ</b>\n"
         "━━━━━━━━━━━━━━━━━━━━\n\n"
         "📦 ᴘʀᴏᴅᴜᴄᴛ ʟɪꜱᴛ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ."
     ),
-
     "ios_panel": (
         "🍎 <b>ɪᴏꜱ ᴘᴀɴᴇʟ</b>\n"
         "━━━━━━━━━━━━━━━━━━━━\n\n"
@@ -502,13 +503,7 @@ FFLIKES_TEXT = (
 def fflikes_keyboard():
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [
-                button(
-                    "💚 Get 220+ Likes - ₹20",
-                    "buy_likes",
-                    "success"
-                )
-            ],
+            [button("💚 Get 220+ Likes - ₹20", "buy_likes", "success")],
             [button("⬅️ BACK", "shop", "danger")]
         ]
     )
@@ -534,11 +529,7 @@ def support_keyboard():
                 )
             ],
             [
-                button(
-                    "⬅️ BACK TO MAIN MENU",
-                    "home",
-                    "danger"
-                )
+                button("⬅️ BACK TO MAIN MENU", "home", "danger")
             ]
         ]
     )
@@ -572,15 +563,6 @@ def welcome_text(name):
 
 OTHER_TEXTS = {
     "balance": deposit_text(),
-
-    "profile": (
-        "👤 <b>ᴍʏ ᴘʀᴏꜰɪʟᴇ</b>\n"
-        "━━━━━━━━━━━━━━━━━━━━\n\n"
-        "🪪 ʏᴏᴜʀ ᴘʀᴏꜰɪʟᴇ\n"
-        "📦 ᴏʀᴅᴇʀ ʜɪꜱᴛᴏʀʏ\n"
-        "💰 ᴀᴄᴄᴏᴜɴᴛ ʙᴀʟᴀɴᴄᴇ\n\n"
-        "📢 ᴘʀᴏꜰɪʟᴇ ꜱʏꜱᴛᴇᴍ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ."
-    ),
 
     "redeem": (
         "🎟️ <b>ʀᴇᴅᴇᴇᴍ ᴄᴏᴅᴇ</b>\n"
@@ -617,6 +599,10 @@ async def start_command(message: Message):
         await save_user_to_supabase(message.from_user)
     except Exception:
         logging.exception("Supabase user sync failed")
+        await message.answer(
+            "⚠️ Could not connect to the account database. Please try again later."
+        )
+        return
 
     await message.answer(
         welcome_text(name),
@@ -658,6 +644,39 @@ async def go_home(callback: CallbackQuery):
         welcome_text(name),
         main_keyboard()
     )
+
+
+# ==========================================
+# PROFILE HANDLER
+# ==========================================
+
+@dp.callback_query(F.data == "profile")
+async def open_profile(callback: CallbackQuery):
+    await callback.answer("Loading your profile...")
+
+    try:
+        await save_user_to_supabase(callback.from_user)
+
+        profile = await get_user_profile(callback.from_user.id)
+
+        if not profile:
+            await callback.message.answer(
+                "❌ Profile not found. Please send /start again."
+            )
+            return
+
+        await callback.message.edit_text(
+            format_profile(profile, callback.from_user),
+            reply_markup=profile_keyboard(),
+            parse_mode="HTML"
+        )
+
+    except Exception:
+        logging.exception("Profile loading failed")
+
+        await callback.message.answer(
+            "⚠️ Could not load your profile right now. Please try again."
+        )
 
 
 # ==========================================
@@ -808,23 +827,17 @@ async def receive_custom_amount(message: Message):
     value = message.text.strip()
 
     if not value.isdigit():
-        await message.answer(
-            "❌ Please enter a valid whole number."
-        )
+        await message.answer("❌ Please enter a valid whole number.")
         return
 
     amount = int(value)
 
     if amount < 15:
-        await message.answer(
-            "❌ Minimum deposit amount is ₹15."
-        )
+        await message.answer("❌ Minimum deposit amount is ₹15.")
         return
 
     if amount > 5000:
-        await message.answer(
-            "❌ Maximum deposit amount is ₹5000."
-        )
+        await message.answer("❌ Maximum deposit amount is ₹5000.")
         return
 
     pending_custom_amount.discard(user_id)
@@ -846,7 +859,7 @@ async def receive_custom_amount(message: Message):
 # OTHER MAIN MENU BUTTONS
 # ==========================================
 
-@dp.callback_query(F.data.in_(["profile", "redeem", "support"]))
+@dp.callback_query(F.data.in_(["redeem", "support"]))
 async def other_menu(callback: CallbackQuery):
     data = callback.data
 
