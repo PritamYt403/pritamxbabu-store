@@ -297,7 +297,8 @@ def deposit_text():
 SHOP_TEXT = (
     "🛍️ <b>ꜱᴇʟᴇᴄᴛ ᴘʀᴏᴅᴜᴄᴛ ᴘᴀɴᴇʟ</b>\n"
     "━━━━━━━━━━━━━━━━━━━━\n\n"
-    "🎯 <b>ᴄʜᴏᴏꜱᴇ ᴀ ꜱᴇʀᴠɪᴄᴇ ʏᴏᴜ ᴡᴀɴᴛ ᴛᴏ ᴇxᴘʟᴏʀᴇ:</b>"
+    "🎯 <b>ᴄʜᴏᴏꜱᴇ ᴀ ꜱᴇʀᴠɪᴄᴇ ʏᴏᴜ ᴡᴀɴᴛ ᴛᴏ "
+    "ᴇxᴘʟᴏʀᴇ:</b>"
 )
 
 
@@ -779,7 +780,6 @@ async def open_product(callback: CallbackQuery):
 
 @dp.callback_query(F.data.regexp(r"^buy_.+_[0-9]+$"))
 async def buy_package(callback: CallbackQuery):
-    # Callback format: buy_product_slug_package_index
     parts = callback.data.split("_")
 
     try:
@@ -803,15 +803,12 @@ async def buy_package(callback: CallbackQuery):
     product_name = PRODUCT_NAMES.get(slug, slug)
     description = f"{product_name} - {duration}"
 
-    # One request ID per user + original button message + package.
-    # Repeated taps on the same button use the same request ID.
     request_id = (
         f"tg_{callback.from_user.id}_"
         f"{callback.message.message_id}_"
         f"{callback.data}"
     )
 
-    # Acknowledge the button once; subsequent results are sent as messages.
     await callback.answer("Checking your balance...")
 
     try:
@@ -947,17 +944,117 @@ async def open_fflikes(callback: CallbackQuery):
 
 @dp.callback_query(F.data == "buy_likes")
 async def buy_likes(callback: CallbackQuery):
-    await show_page(
-        callback,
-        (
-            "❤️ <b>220+ FF LIKES</b>\n"
-            "━━━━━━━━━━━━━━━━━━━━\n\n"
-            "💰 Price: ₹20\n\n"
-            "📢 Ordering system is not active yet.\n"
-            "💬 Please contact support."
-        ),
-        back_button("fflikes", "⬅️ BACK TO FF LIKES")
+    price = 20
+    description = "FF Likes - 220+ Likes"
+
+    request_id = (
+        f"tg_{callback.from_user.id}_"
+        f"{callback.message.message_id}_buy_likes"
     )
+
+    await callback.answer("Checking your balance...")
+
+    try:
+        await save_user_to_supabase(callback.from_user)
+
+        result = await purchase_package_in_supabase(
+            callback.from_user.id,
+            price,
+            description,
+            request_id
+        )
+
+        if not isinstance(result, dict):
+            raise ValueError("Invalid purchase response")
+
+        if result.get("success") is True:
+            balance = float(result.get("balance", 0))
+
+            success_text = (
+                "❤️ <b>FF LIKES ORDER SUCCESSFUL!</b>\n"
+                "━━━━━━━━━━━━━━━━━━━━\n\n"
+                "📦 <b>Product:</b> 220+ FF Likes\n"
+                f"💰 <b>Deducted:</b> {price} points\n"
+                f"💳 <b>Remaining Balance:</b> {balance:,.2f} points\n\n"
+                "⏳ <b>Order Status: PENDING</b>\n\n"
+                "💬 Contact support to confirm your order.\n\n"
+                "━━━━━━━━━━━━━━━━━━━━\n"
+                "✅ Your order has been recorded."
+            )
+
+            try:
+                await callback.message.edit_text(
+                    success_text,
+                    reply_markup=pending_key_keyboard(),
+                    parse_mode="HTML"
+                )
+            except Exception:
+                await callback.message.answer(
+                    success_text,
+                    reply_markup=pending_key_keyboard(),
+                    parse_mode="HTML"
+                )
+
+            return
+
+        if result.get("duplicate") is True:
+            await callback.message.answer(
+                (
+                    "⚠️ <b>This order has already been processed.</b>\n\n"
+                    "Your balance will not be deducted again."
+                ),
+                reply_markup=pending_key_keyboard(),
+                parse_mode="HTML"
+            )
+            return
+
+        if result.get("message") == "Insufficient balance":
+            current = float(result.get("balance", 0))
+            required = float(result.get("required", price))
+            shortfall = max(0, required - current)
+
+            await callback.message.answer(
+                (
+                    "❌ <b>INSUFFICIENT BALANCE</b>\n"
+                    "━━━━━━━━━━━━━━━━━━━━\n\n"
+                    f"💰 Available: {current:,.2f} points\n"
+                    f"📦 Required: {required:,.2f} points\n"
+                    f"➕ More needed: {shortfall:,.2f} points\n\n"
+                    "No points were deducted."
+                ),
+                reply_markup=InlineKeyboardMarkup(
+                    inline_keyboard=[
+                        [button("💰 ADD BALANCE", "balance", "success")],
+                        [button("⬅️ BACK TO FF LIKES", "fflikes", "danger")]
+                    ]
+                ),
+                parse_mode="HTML"
+            )
+            return
+
+        error_message = escape(
+            str(result.get("message", "Order could not be completed."))
+        )
+
+        await callback.message.answer(
+            f"⚠️ <b>{error_message}</b>",
+            reply_markup=pending_key_keyboard(),
+            parse_mode="HTML"
+        )
+
+    except Exception:
+        logging.exception("FF Likes purchase failed")
+
+        await callback.message.answer(
+            (
+                "⚠️ <b>ORDER SERVICE TEMPORARILY UNAVAILABLE</b>\n\n"
+                "We could not confirm your order. "
+                "Please check your profile before trying again. "
+                "Contact support if your balance changed."
+            ),
+            reply_markup=support_keyboard(),
+            parse_mode="HTML"
+        )
 
 
 # ==========================================
