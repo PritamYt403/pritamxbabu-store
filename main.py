@@ -38,6 +38,13 @@ logging.basicConfig(
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
 
+# ==========================================
+# PENDING STATES
+# ==========================================
+
+pending_custom_amount = set()
+pending_redeem = set()
+
 
 # ==========================================
 # SUPABASE HELPERS
@@ -62,7 +69,7 @@ async def save_user_to_supabase(user):
     now = datetime.now(timezone.utc).isoformat()
 
     payload = {
-        "telegram_id": user.id,
+        "telegram_id": str(user.id),
         "username": user.username,
         "full_name": user.full_name,
         "updated_at": now,
@@ -78,7 +85,10 @@ async def save_user_to_supabase(user):
         )
 
         if response.status_code >= 400:
-            logging.error("SUPABASE SYNC ERROR: %s", response.text[:2000])
+            logging.error(
+                "SUPABASE SYNC ERROR: %s",
+                response.text[:2000]
+            )
 
         response.raise_for_status()
 
@@ -103,6 +113,34 @@ async def get_user_profile(telegram_id):
         data = response.json()
 
     return data[0] if data else None
+
+
+async def redeem_code_in_supabase(telegram_id, code):
+    url = (
+        f"{SUPABASE_URL.rstrip('/')}"
+        "/rest/v1/rpc/redeem_user_code"
+    )
+
+    payload = {
+        "p_telegram_id": str(telegram_id),
+        "p_code": code.strip().upper(),
+    }
+
+    async with httpx.AsyncClient(timeout=20) as client:
+        response = await client.post(
+            url,
+            headers=supabase_headers(),
+            json=payload,
+        )
+
+        if response.status_code >= 400:
+            logging.error(
+                "REDEEM RPC ERROR: %s",
+                response.text[:2000]
+            )
+
+        response.raise_for_status()
+        return response.json()
 
 
 # ==========================================
@@ -184,7 +222,9 @@ def format_profile(profile, telegram_user):
         else "Not set"
     )
 
-    telegram_id = escape(str(profile.get("telegram_id") or telegram_user.id))
+    telegram_id = escape(
+        str(profile.get("telegram_id") or telegram_user.id)
+    )
 
     try:
         balance = float(profile.get("balance") or 0)
@@ -240,9 +280,6 @@ def deposit_text():
         "💰 <b>Select amount to deposit:</b>\n\n"
         "👇 Choose an amount below."
     )
-
-
-pending_custom_amount = set()
 
 
 # ==========================================
@@ -404,19 +441,11 @@ PACKAGES = {
 }
 
 
-# ==========================================
-# PRODUCT NAME DATABASE
-# ==========================================
-
 PRODUCT_NAMES = {
     slug: name
     for name, slug in NONROOT_PRODUCTS
 }
 
-
-# ==========================================
-# PACKAGE KEYBOARD
-# ==========================================
 
 def package_keyboard(slug):
     rows = []
@@ -436,10 +465,6 @@ def package_keyboard(slug):
 
     return InlineKeyboardMarkup(inline_keyboard=rows)
 
-
-# ==========================================
-# PACKAGE PAGE TEXT
-# ==========================================
 
 def package_text(slug):
     name = PRODUCT_NAMES[slug]
@@ -557,20 +582,7 @@ def welcome_text(name):
     )
 
 
-# ==========================================
-# OTHER MENU TEXTS
-# ==========================================
-
 OTHER_TEXTS = {
-    "balance": deposit_text(),
-
-    "redeem": (
-        "🎟️ <b>ʀᴇᴅᴇᴇᴍ ᴄᴏᴅᴇ</b>\n"
-        "━━━━━━━━━━━━━━━━━━━━\n\n"
-        "🎁 ʀᴇᴅᴇᴇᴍ ʏᴏᴜʀ ᴄᴏᴅᴇ ʜᴇʀᴇ.\n\n"
-        "📢 ʀᴇᴅᴇᴇᴍ ꜱʏꜱᴛᴇᴍ ᴄᴏᴍɪɴɢ ꜱᴏᴏɴ."
-    ),
-
     "support": (
         "🆘 <b>ᴄᴜꜱᴛᴏᴍᴇʀ ꜱᴜᴘᴘᴏʀᴛ</b>\n"
         "━━━━━━━━━━━━━━━━━━━━\n\n"
@@ -636,6 +648,7 @@ async def show_page(callback, text, keyboard):
 @dp.callback_query(F.data == "home")
 async def go_home(callback: CallbackQuery):
     pending_custom_amount.discard(callback.from_user.id)
+    pending_redeem.discard(callback.from_user.id)
 
     name = callback.from_user.first_name or "User"
 
@@ -680,6 +693,29 @@ async def open_profile(callback: CallbackQuery):
 
 
 # ==========================================
+# REDEEM CODE SYSTEM
+# ==========================================
+
+@dp.callback_query(F.data == "redeem")
+async def open_redeem(callback: CallbackQuery):
+    pending_custom_amount.discard(callback.from_user.id)
+    pending_redeem.add(callback.from_user.id)
+
+    await show_page(
+        callback,
+        (
+            "🎟️ <b>REDEEM CODE</b>\n"
+            "━━━━━━━━━━━━━━━━━━━━\n\n"
+            "🎁 Send your Admin-created redeem code.\n\n"
+            "📌 Each code can be used only once.\n"
+            "📌 Expired and disabled codes will not work.\n\n"
+            "👇 Enter your code now."
+        ),
+        back_button("home", "⬅️ BACK TO MAIN MENU")
+    )
+
+
+# ==========================================
 # SHOP
 # ==========================================
 
@@ -688,27 +724,15 @@ async def open_shop(callback: CallbackQuery):
     await show_page(callback, SHOP_TEXT, shop_keyboard())
 
 
-# ==========================================
-# PANELS
-# ==========================================
-
 @dp.callback_query(F.data == "panels")
 async def open_panels(callback: CallbackQuery):
     await show_page(callback, PANELS_TEXT, panels_keyboard())
 
 
-# ==========================================
-# ANDROID NON-ROOT
-# ==========================================
-
 @dp.callback_query(F.data == "android_nonroot")
 async def open_nonroot(callback: CallbackQuery):
     await show_page(callback, NONROOT_TEXT, nonroot_keyboard())
 
-
-# ==========================================
-# OPEN PRODUCT PACKAGE PAGE
-# ==========================================
 
 @dp.callback_query(F.data.startswith("product_"))
 async def open_product(callback: CallbackQuery):
@@ -725,10 +749,6 @@ async def open_product(callback: CallbackQuery):
     )
 
 
-# ==========================================
-# BUY NOW PLACEHOLDER
-# ==========================================
-
 @dp.callback_query(F.data.startswith("buy_"))
 async def buy_package(callback: CallbackQuery):
     await callback.answer(
@@ -736,10 +756,6 @@ async def buy_package(callback: CallbackQuery):
         show_alert=True
     )
 
-
-# ==========================================
-# OTHER PANEL CATEGORIES
-# ==========================================
 
 @dp.callback_query(F.data.in_(PANEL_TEXTS.keys()))
 async def open_panel_category(callback: CallbackQuery):
@@ -766,9 +782,9 @@ async def buy_likes(callback: CallbackQuery):
         (
             "❤️ <b>220+ FF LIKES</b>\n"
             "━━━━━━━━━━━━━━━━━━━━\n\n"
-            "💰 ᴘʀɪᴄᴇ: ₹20\n\n"
-            "📢 ᴏʀᴅᴇʀɪɴɢ ꜱʏꜱᴛᴇᴍ ɪꜱ ɴᴏᴛ ᴀᴄᴛɪᴠᴇ ʏᴇᴛ.\n"
-            "💬 ᴘʟᴇᴀꜱᴇ ᴄᴏɴᴛᴀᴄᴛ ꜱᴜᴘᴘᴏʀᴛ."
+            "💰 Price: ₹20\n\n"
+            "📢 Ordering system is not active yet.\n"
+            "💬 Please contact support."
         ),
         back_button("fflikes", "⬅️ BACK TO FF LIKES")
     )
@@ -802,6 +818,7 @@ async def select_deposit(callback: CallbackQuery):
 @dp.callback_query(F.data == "custom_amount")
 async def custom_amount(callback: CallbackQuery):
     pending_custom_amount.add(callback.from_user.id)
+    pending_redeem.discard(callback.from_user.id)
 
     await show_page(
         callback,
@@ -817,14 +834,76 @@ async def custom_amount(callback: CallbackQuery):
     )
 
 
-@dp.message(F.text)
-async def receive_custom_amount(message: Message):
-    user_id = message.from_user.id
+# ==========================================
+# TEXT MESSAGE HANDLER
+# ==========================================
 
-    if user_id not in pending_custom_amount:
+@dp.message(F.text)
+async def receive_text(message: Message):
+    user_id = message.from_user.id
+    value = message.text.strip()
+
+    # REDEEM CODE
+    if user_id in pending_redeem:
+        pending_redeem.discard(user_id)
+
+        if not value or len(value) > 50:
+            await message.answer(
+                "❌ Invalid redeem code.",
+                reply_markup=back_button("home")
+            )
+            return
+
+        try:
+            await save_user_to_supabase(message.from_user)
+
+            result = await redeem_code_in_supabase(
+                user_id,
+                value
+            )
+
+            if not isinstance(result, dict):
+                raise ValueError("Invalid redeem response")
+
+            if result.get("success") is True:
+                amount = float(result.get("amount", 0))
+                balance = float(result.get("balance", 0))
+
+                await message.answer(
+                    (
+                        "🎉 <b>REDEEM SUCCESSFUL!</b>\n"
+                        "━━━━━━━━━━━━━━━━━━━━\n\n"
+                        f"🎁 Added: ₹{amount:,.2f}\n"
+                        f"💰 New Balance: ₹{balance:,.2f}\n\n"
+                        "✅ Code redeemed successfully."
+                    ),
+                    reply_markup=back_button("home"),
+                    parse_mode="HTML"
+                )
+            else:
+                error_message = escape(
+                    str(result.get("message", "Invalid or unavailable code"))
+                )
+
+                await message.answer(
+                    f"❌ <b>{error_message}</b>",
+                    reply_markup=back_button("home"),
+                    parse_mode="HTML"
+                )
+
+        except Exception:
+            logging.exception("Redeem failed")
+
+            await message.answer(
+                "⚠️ Redeem service is temporarily unavailable. Please try again later.",
+                reply_markup=back_button("home")
+            )
+
         return
 
-    value = message.text.strip()
+    # CUSTOM AMOUNT
+    if user_id not in pending_custom_amount:
+        return
 
     if not value.isdigit():
         await message.answer("❌ Please enter a valid whole number.")
@@ -856,23 +935,15 @@ async def receive_custom_amount(message: Message):
 
 
 # ==========================================
-# OTHER MAIN MENU BUTTONS
+# SUPPORT
 # ==========================================
 
-@dp.callback_query(F.data.in_(["redeem", "support"]))
-async def other_menu(callback: CallbackQuery):
-    data = callback.data
-
-    keyboard = (
-        support_keyboard()
-        if data == "support"
-        else back_button("home", "⬅️ BACK TO MAIN MENU")
-    )
-
+@dp.callback_query(F.data == "support")
+async def open_support(callback: CallbackQuery):
     await show_page(
         callback,
-        OTHER_TEXTS[data],
-        keyboard
+        OTHER_TEXTS["support"],
+        support_keyboard()
     )
 
 
