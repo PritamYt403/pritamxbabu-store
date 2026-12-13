@@ -38,10 +38,6 @@ logging.basicConfig(
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
 
-# ==========================================
-# PENDING STATES
-# ==========================================
-
 pending_custom_amount = set()
 pending_redeem = set()
 
@@ -85,10 +81,7 @@ async def save_user_to_supabase(user):
         )
 
         if response.status_code >= 400:
-            logging.error(
-                "SUPABASE SYNC ERROR: %s",
-                response.text[:2000]
-            )
+            logging.error("SUPABASE SYNC ERROR: %s", response.text[:2000])
 
         response.raise_for_status()
 
@@ -108,7 +101,6 @@ async def get_user_profile(telegram_id):
             params=params,
             headers=supabase_headers(),
         )
-
         response.raise_for_status()
         data = response.json()
 
@@ -116,10 +108,7 @@ async def get_user_profile(telegram_id):
 
 
 async def redeem_code_in_supabase(telegram_id, code):
-    url = (
-        f"{SUPABASE_URL.rstrip('/')}"
-        "/rest/v1/rpc/redeem_user_code"
-    )
+    url = f"{SUPABASE_URL.rstrip('/')}/rest/v1/rpc/redeem_user_code"
 
     payload = {
         "p_telegram_id": str(telegram_id),
@@ -134,10 +123,36 @@ async def redeem_code_in_supabase(telegram_id, code):
         )
 
         if response.status_code >= 400:
-            logging.error(
-                "REDEEM RPC ERROR: %s",
-                response.text[:2000]
-            )
+            logging.error("REDEEM RPC ERROR: %s", response.text[:2000])
+
+        response.raise_for_status()
+        return response.json()
+
+
+async def purchase_package_in_supabase(
+    telegram_id,
+    amount,
+    description,
+    request_id
+):
+    url = f"{SUPABASE_URL.rstrip('/')}/rest/v1/rpc/purchase_store_package"
+
+    payload = {
+        "p_telegram_id": str(telegram_id),
+        "p_amount": amount,
+        "p_description": description,
+        "p_request_id": request_id,
+    }
+
+    async with httpx.AsyncClient(timeout=20) as client:
+        response = await client.post(
+            url,
+            headers=supabase_headers(),
+            json=payload,
+        )
+
+        if response.status_code >= 400:
+            logging.error("PURCHASE RPC ERROR: %s", response.text[:2000])
 
         response.raise_for_status()
         return response.json()
@@ -203,7 +218,6 @@ def main_keyboard():
 def profile_keyboard():
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [button("🔄 Refresh Profile", "profile", "success")],
             [button("⬅️ BACK TO MAIN MENU", "home", "danger")]
         ]
     )
@@ -218,8 +232,7 @@ def format_profile(profile, telegram_user):
 
     username_text = (
         f"@{escape(str(username))}"
-        if username
-        else "Not set"
+        if username else "Not set"
     )
 
     telegram_id = escape(
@@ -238,9 +251,8 @@ def format_profile(profile, telegram_user):
         f"🆔 <b>Telegram ID:</b> <code>{telegram_id}</code>\n\n"
         f"🔗 <b>Username:</b> {username_text}\n\n"
         "━━━━━━━━━━━━━━━━━━━━\n"
-        f"💰 <b>Account Balance: ₹{balance:,.2f}</b>\n"
-        "━━━━━━━━━━━━━━━━━━━━\n\n"
-        "🔄 Tap Refresh Profile to get your latest balance."
+        f"💰 <b>Account Balance: {balance:,.2f} points</b>\n"
+        "━━━━━━━━━━━━━━━━━━━━"
     )
 
 
@@ -263,12 +275,8 @@ def balance_keyboard():
                 button("₹500", "deposit_500", "success"),
                 button("₹1000", "deposit_1000", "success")
             ],
-            [
-                button("✏️ Custom Amount", "custom_amount", "primary")
-            ],
-            [
-                button("⬅️ Back", "home", "danger")
-            ]
+            [button("✏️ Custom Amount", "custom_amount", "primary")],
+            [button("⬅️ Back", "home", "danger")]
         ]
     )
 
@@ -478,7 +486,7 @@ def package_text(slug):
     ]
 
     for duration, price in PACKAGES[slug]:
-        lines.append(f"⏱️ {duration}  —  ₹{price}")
+        lines.append(f"⏱️ {duration} — ₹{price}")
 
     lines.extend([
         "",
@@ -553,9 +561,27 @@ def support_keyboard():
                     "https://t.me/PritamTown"
                 )
             ],
+            [button("⬅️ BACK TO MAIN MENU", "home", "danger")]
+        ]
+    )
+
+
+def pending_key_keyboard():
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
             [
-                button("⬅️ BACK TO MAIN MENU", "home", "danger")
-            ]
+                url_button(
+                    "👨‍💻 CONTACT SUPPORT 1",
+                    "https://t.me/BabuGamerXSeller"
+                )
+            ],
+            [
+                url_button(
+                    "👨‍💻 CONTACT SUPPORT 2",
+                    "https://t.me/PritamTown"
+                )
+            ],
+            [button("⬅️ BACK TO MAIN MENU", "home", "danger")]
         ]
     )
 
@@ -669,7 +695,6 @@ async def open_profile(callback: CallbackQuery):
 
     try:
         await save_user_to_supabase(callback.from_user)
-
         profile = await get_user_profile(callback.from_user.id)
 
         if not profile:
@@ -686,7 +711,6 @@ async def open_profile(callback: CallbackQuery):
 
     except Exception:
         logging.exception("Profile loading failed")
-
         await callback.message.answer(
             "⚠️ Could not load your profile right now. Please try again."
         )
@@ -749,13 +773,159 @@ async def open_product(callback: CallbackQuery):
     )
 
 
-@dp.callback_query(F.data.startswith("buy_"))
+# ==========================================
+# BUY PACKAGE SYSTEM
+# ==========================================
+
+@dp.callback_query(F.data.regexp(r"^buy_.+_[0-9]+$"))
 async def buy_package(callback: CallbackQuery):
-    await callback.answer(
-        "🛒 Ordering system coming soon!",
-        show_alert=True
+    # Callback format: buy_product_slug_package_index
+    parts = callback.data.split("_")
+
+    try:
+        index = int(parts[-1])
+        slug = "_".join(parts[1:-1])
+
+        if slug not in PACKAGES:
+            raise ValueError("Unknown product")
+
+        if index < 0 or index >= len(PACKAGES[slug]):
+            raise ValueError("Invalid package index")
+
+    except (ValueError, IndexError):
+        await callback.answer(
+            "Package not found. Please reopen the product menu.",
+            show_alert=True
+        )
+        return
+
+    duration, price = PACKAGES[slug][index]
+    product_name = PRODUCT_NAMES.get(slug, slug)
+    description = f"{product_name} - {duration}"
+
+    # One request ID per user + original button message + package.
+    # Repeated taps on the same button use the same request ID.
+    request_id = (
+        f"tg_{callback.from_user.id}_"
+        f"{callback.message.message_id}_"
+        f"{callback.data}"
     )
 
+    # Acknowledge the button once; subsequent results are sent as messages.
+    await callback.answer("Checking your balance...")
+
+    try:
+        await save_user_to_supabase(callback.from_user)
+
+        result = await purchase_package_in_supabase(
+            callback.from_user.id,
+            price,
+            description,
+            request_id
+        )
+
+        if not isinstance(result, dict):
+            raise ValueError("Invalid purchase response from Supabase")
+
+        if result.get("success") is True:
+            balance = float(result.get("balance", 0))
+
+            success_text = (
+                "🔑 <b>YOUR PURCHASE IS SUCCESSFUL!</b>\n"
+                "━━━━━━━━━━━━━━━━━━━━\n\n"
+                f"📦 <b>Product:</b> {escape(product_name)}\n"
+                f"⏱️ <b>Duration:</b> {escape(duration)}\n"
+                f"💰 <b>Deducted:</b> {price} points\n"
+                f"💳 <b>Remaining Balance:</b> {balance:,.2f} points\n\n"
+                "⏳ <b>Your key is currently pending.</b>\n\n"
+                "💬 Please DM our support team to activate "
+                "and receive your key:\n\n"
+                "👨‍💻 @BabuGamerXSeller\n"
+                "👨‍💻 @PritamTown\n\n"
+                "━━━━━━━━━━━━━━━━━━━━\n"
+                "✅ Your purchase has been recorded."
+            )
+
+            try:
+                await callback.message.edit_text(
+                    success_text,
+                    reply_markup=pending_key_keyboard(),
+                    parse_mode="HTML"
+                )
+            except Exception:
+                await callback.message.answer(
+                    success_text,
+                    reply_markup=pending_key_keyboard(),
+                    parse_mode="HTML"
+                )
+
+            return
+
+        if result.get("duplicate") is True:
+            await callback.message.answer(
+                (
+                    "⚠️ <b>This purchase has already been processed.</b>\n\n"
+                    "Your balance will not be deducted again.\n"
+                    "If you need help, contact support."
+                ),
+                reply_markup=pending_key_keyboard(),
+                parse_mode="HTML"
+            )
+            return
+
+        if result.get("message") == "Insufficient balance":
+            current_balance = float(result.get("balance", 0))
+            required_balance = float(result.get("required", price))
+            shortfall = max(0, required_balance - current_balance)
+
+            await callback.message.answer(
+                (
+                    "❌ <b>INSUFFICIENT BALANCE</b>\n"
+                    "━━━━━━━━━━━━━━━━━━━━\n\n"
+                    f"💰 Available: {current_balance:,.2f} points\n"
+                    f"📦 Required: {required_balance:,.2f} points\n"
+                    f"➕ More needed: {shortfall:,.2f} points\n\n"
+                    "Your purchase was not completed. "
+                    "No points were deducted."
+                ),
+                reply_markup=InlineKeyboardMarkup(
+                    inline_keyboard=[
+                        [button("💰 ADD BALANCE", "balance", "success")],
+                        [button("⬅️ BACK TO SHOP", "shop", "danger")]
+                    ]
+                ),
+                parse_mode="HTML"
+            )
+            return
+
+        error_message = escape(
+            str(result.get("message", "Purchase could not be completed."))
+        )
+
+        await callback.message.answer(
+            f"⚠️ <b>{error_message}</b>",
+            reply_markup=back_button("home"),
+            parse_mode="HTML"
+        )
+
+    except Exception:
+        logging.exception("Package purchase failed")
+
+        await callback.message.answer(
+            (
+                "⚠️ <b>PURCHASE SERVICE TEMPORARILY UNAVAILABLE</b>\n\n"
+                "We could not confirm your purchase. "
+                "Please check your profile before trying again. "
+                "If you see any unexpected balance change, contact support."
+            ),
+            reply_markup=support_keyboard(),
+            parse_mode="HTML"
+        )
+
+
+# ==========================================
+# OTHER PANEL CATEGORIES
+# ==========================================
 
 @dp.callback_query(F.data.in_(PANEL_TEXTS.keys()))
 async def open_panel_category(callback: CallbackQuery):
@@ -807,7 +977,11 @@ async def open_balance(callback: CallbackQuery):
 
 @dp.callback_query(F.data.startswith("deposit_"))
 async def select_deposit(callback: CallbackQuery):
-    amount = int(callback.data.split("_")[1])
+    try:
+        amount = int(callback.data.split("_")[1])
+    except (ValueError, IndexError):
+        await callback.answer("Invalid amount.", show_alert=True)
+        return
 
     await callback.answer(
         f"₹{amount} selected. Payment system coming soon!",
@@ -873,8 +1047,8 @@ async def receive_text(message: Message):
                     (
                         "🎉 <b>REDEEM SUCCESSFUL!</b>\n"
                         "━━━━━━━━━━━━━━━━━━━━\n\n"
-                        f"🎁 Added: ₹{amount:,.2f}\n"
-                        f"💰 New Balance: ₹{balance:,.2f}\n\n"
+                        f"🎁 Added: {amount:,.2f} points\n"
+                        f"💰 New Balance: {balance:,.2f} points\n\n"
                         "✅ Code redeemed successfully."
                     ),
                     reply_markup=back_button("home"),
